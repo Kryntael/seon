@@ -733,12 +733,13 @@ fun CameraScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    if (state.appSettings.showFilmWatermarkBanner) {
-                        com.seon.camera.ui.components.FilmProfileCenterBadge(
-                            recipe = state.activeRecipe,
-                            onClick = { showProfileInfo = true }
-                        )
-                    }
+                    com.seon.camera.ui.components.FilmCanisterSelector(
+                        recipes = recipes,
+                        activeRecipeId = state.activeRecipe.id,
+                        hapticsEnabled = state.hapticFeedback,
+                        onSelect = { viewModel.selectRecipe(it) },
+                        onInfoClick = { showProfileInfo = true }
+                    )
 
                     ShutterBar(
                         latestThumbPath = latestThumbPath,

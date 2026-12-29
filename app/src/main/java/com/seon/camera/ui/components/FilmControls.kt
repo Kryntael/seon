@@ -1,13 +1,20 @@
 package com.seon.camera.ui.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +26,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -32,15 +41,25 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +67,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 import com.seon.camera.core.model.FilmRecipe
 import com.seon.camera.core.model.PolaroidFrameStyle
 import com.seon.camera.ui.theme.BlushSeoul
@@ -307,6 +328,247 @@ fun FilmProfileCenterBadge(
             color = WarmIvory,
             maxLines = 1
         )
+    }
+}
+
+/**
+ * Swipeable 35mm film canister selector replacing plain film name text.
+ * Features pure-Compose cylindrical cartridges (plain descriptive labels, no logos),
+ * a 200 ms load/elevation transition, amber active indicator dot, monospace ISO readout,
+ * and haptic feedback on snap/selection.
+ */
+@Composable
+fun FilmCanisterSelector(
+    recipes: List<FilmRecipe>,
+    activeRecipeId: String,
+    hapticsEnabled: Boolean,
+    onSelect: (FilmRecipe) -> Unit,
+    onInfoClick: (FilmRecipe) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (recipes.isEmpty()) return
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val activeIdx = remember(recipes, activeRecipeId) {
+        recipes.indexOfFirst { it.id == activeRecipeId }.coerceAtLeast(0)
+    }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = activeIdx)
+    val snapFling = rememberSnapFlingBehavior(lazyListState = listState)
+
+    // Scroll smoothly when active recipe changes externally (e.g. swipe viewfinder or filter bar)
+    LaunchedEffect(activeIdx) {
+        if (listState.firstVisibleItemIndex != activeIdx && !listState.isScrollInProgress) {
+            listState.animateScrollToItem(activeIdx)
+        }
+    }
+
+    // Track the canister centered in the viewport and snap-load it after scroll settles
+    val centeredIndex by remember {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val center = (info.viewportStartOffset + info.viewportEndOffset) / 2
+            info.visibleItemsInfo.minByOrNull { abs((it.offset + it.size / 2) - center) }?.index ?: activeIdx
+        }
+    }
+    LaunchedEffect(listState.isScrollInProgress, centeredIndex) {
+        if (!listState.isScrollInProgress) {
+            val target = recipes.getOrNull(centeredIndex)
+            if (target != null && target.id != activeRecipeId) {
+                if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onSelect(target)
+            }
+        }
+    }
+
+    val activeRecipe = recipes.getOrNull(activeIdx) ?: recipes.first()
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val itemSlotWidth = 68.dp
+            val sidePadding = ((maxWidth - itemSlotWidth) / 2f).coerceAtLeast(16.dp)
+            LazyRow(
+                state = listState,
+                flingBehavior = snapFling,
+                contentPadding = PaddingValues(horizontal = sidePadding),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(92.dp)
+            ) {
+                itemsIndexed(recipes, key = { _, r -> r.id }) { idx, recipe ->
+                    val isSelected = idx == activeIdx
+                    FilmCanisterItem(
+                        recipe = recipe,
+                        selected = isSelected,
+                        onClick = {
+                            if (isSelected) {
+                                onInfoClick(recipe)
+                            } else {
+                                if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelect(recipe)
+                                scope.launch { listState.animateScrollToItem(idx) }
+                            }
+                        }
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(4.dp))
+        Box(
+            modifier = Modifier
+                .size(5.dp)
+                .clip(CircleShape)
+                .background(FilmAmber)
+        )
+        Spacer(Modifier.height(3.dp))
+        AnimatedContent(
+            targetState = activeRecipe,
+            transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
+            label = "canisterReadout"
+        ) { rec ->
+            Text(
+                text = "${rec.displayIsoLabel} · ${rec.processCode}",
+                style = TabularStyle.copy(
+                    fontSize = 10.sp,
+                    letterSpacing = 0.8.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = MutedSilver,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clickable { onInfoClick(rec) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun FilmCanisterItem(
+    recipe: FilmRecipe,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1.0f else 0.78f,
+        animationSpec = tween(durationMillis = 200),
+        label = "canisterScale"
+    )
+    val lift by animateDpAsState(
+        targetValue = if (selected) 8.dp else 0.dp,
+        animationSpec = tween(durationMillis = 200),
+        label = "canisterLift"
+    )
+    val alpha by animateFloatAsState(
+        targetValue = if (selected) 1.0f else 0.56f,
+        animationSpec = tween(durationMillis = 200),
+        label = "canisterAlpha"
+    )
+
+    val primary = Color(recipe.swatchPrimaryHex)
+    val secondary = Color(recipe.swatchSecondaryHex)
+    val labelInk = Color(recipe.cardTextHex)
+
+    Box(
+        modifier = Modifier
+            .width(68.dp)
+            .height(88.dp)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .padding(bottom = lift)
+                .scale(scale)
+                .alpha(alpha)
+        ) {
+            // Top film spool nub
+            Box(
+                modifier = Modifier
+                    .width(20.dp)
+                    .height(7.dp)
+                    .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF1E1E22), Color(0xFF4A4A50), Color(0xFF1A1A1D))
+                        )
+                    )
+            )
+            // Top metal crimp cap
+            Box(
+                modifier = Modifier
+                    .width(50.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF232327), Color(0xFF56565D), Color(0xFF1F1F23))
+                        )
+                    )
+            )
+            // Matte cylindrical canister body with plain descriptive label
+            Box(
+                modifier = Modifier
+                    .width(46.dp)
+                    .height(58.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                primary.copy(alpha = 0.85f),
+                                primary,
+                                secondary
+                            )
+                        )
+                    )
+                    .border(
+                        width = if (selected) 1.dp else 0.dp,
+                        color = if (selected) FilmAmber else Color.Transparent,
+                        shape = RoundedCornerShape(1.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                // Subtle color-block upper band
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .height(16.dp)
+                        .background(secondary.copy(alpha = 0.55f))
+                )
+                // Plain descriptive film name rotated vertically on the cartridge
+                Text(
+                    text = recipe.name.take(12),
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.2.sp,
+                    color = labelInk,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier
+                        .rotate(-90f)
+                        .width(52.dp)
+                )
+            }
+            // Bottom metal rim cap
+            Box(
+                modifier = Modifier
+                    .width(50.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF1F1F23), Color(0xFF4F4F56), Color(0xFF1B1B1F))
+                        )
+                    )
+            )
+        }
     }
 }
 
