@@ -280,7 +280,7 @@ fun SeonApp(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(SurfaceElevated.copy(alpha = 0.94f))
+                    .background(SurfaceElevated)
                     .border(1.dp, FilmAmber.copy(alpha = 0.65f), RoundedCornerShape(50))
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {

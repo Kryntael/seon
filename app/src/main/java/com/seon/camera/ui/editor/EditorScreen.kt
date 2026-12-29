@@ -344,7 +344,7 @@ fun EditorScreen(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Obsidian.copy(alpha = 0.85f))
+                        .background(SurfaceDark)
                         .padding(14.dp)
                 ) {
                     Text(renderError.orEmpty(), fontSize = 12.sp, color = DangerCoral)
@@ -357,7 +357,7 @@ fun EditorScreen(
                     .align(Alignment.TopStart)
                     .padding(8.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Obsidian.copy(alpha = 0.72f))
+                    .background(SurfaceDark)
                     .border(0.8.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(50))
                     .clickable { splitCompareEnabled = !splitCompareEnabled }
                     .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -404,7 +404,7 @@ fun EditorScreen(
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 8.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Obsidian.copy(alpha = 0.68f))
+                        .background(SurfaceDark)
                         .padding(horizontal = 10.dp, vertical = 3.dp)
                 ) {
                     Text(exifSummary, style = TabularStyle.copy(fontSize = 9.sp), color = MutedSilver)

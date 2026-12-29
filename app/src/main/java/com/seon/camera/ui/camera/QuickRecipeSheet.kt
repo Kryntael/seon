@@ -74,7 +74,7 @@ fun QuickRecipeSheet(
             .fillMaxWidth()
             .heightIn(max = 420.dp)
             .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            .background(SurfaceDark.copy(alpha = 0.96f))
+            .background(SurfaceDark)
             .border(1.dp, HairlineDark, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
             .padding(top = 12.dp, bottom = 18.dp)
     ) {

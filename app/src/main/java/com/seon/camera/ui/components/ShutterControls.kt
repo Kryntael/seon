@@ -332,7 +332,7 @@ fun ShutterBar(
                 modifier = Modifier
                     .size(50.dp)
                     .clip(CircleShape)
-                    .background(SurfaceControl.copy(alpha = 0.85f))
+                    .background(SurfaceControl)
                     .border(1.dp, if (isVideoPaused) FilmAmber else Color.White.copy(alpha = 0.25f), CircleShape)
                     .clickable(onClick = onPauseVideo),
                 contentAlignment = Alignment.Center

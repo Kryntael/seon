@@ -331,7 +331,7 @@ fun LiveHistogramWidget(
             .width(116.dp)
             .height(52.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(Obsidian.copy(alpha = 0.68f))
+            .background(SurfaceDark)
             .border(0.8.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(8.dp))
             .padding(horizontal = 6.dp, vertical = 5.dp)
     ) {
@@ -446,7 +446,7 @@ fun FilmWatermarkBanner(
 ) {
     androidx.compose.foundation.layout.Column(
         modifier = modifier
-            .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(10.dp))
+            .background(Obsidian, RoundedCornerShape(10.dp))
             .padding(horizontal = 18.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

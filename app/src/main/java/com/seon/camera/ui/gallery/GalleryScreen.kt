@@ -521,7 +521,7 @@ private fun FilmRollCard(
                         .padding(10.dp)
                         .size(26.dp)
                         .clip(CircleShape)
-                        .background(Obsidian.copy(alpha = 0.65f)),
+                        .background(SurfaceDark),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Rounded.Favorite, contentDescription = null, tint = BlushSeoul, modifier = Modifier.size(14.dp))
@@ -659,7 +659,7 @@ private fun GalleryCell(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(3.dp))
-                        .background(Obsidian.copy(alpha = 0.72f))
+                        .background(SurfaceDark)
                         .border(0.6.dp, ProGold, RoundedCornerShape(3.dp))
                         .padding(horizontal = 3.dp, vertical = 1.dp)
                 ) {
@@ -671,7 +671,7 @@ private fun GalleryCell(
                     modifier = Modifier
                         .size(16.dp)
                         .clip(CircleShape)
-                        .background(Obsidian.copy(alpha = 0.65f)),
+                        .background(SurfaceDark),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Rounded.Favorite, contentDescription = null, tint = BlushSeoul, modifier = Modifier.size(10.dp))

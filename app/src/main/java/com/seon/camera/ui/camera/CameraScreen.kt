@@ -531,7 +531,7 @@ fun CameraScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
-                                    .background(Obsidian.copy(alpha = 0.72f))
+                                    .background(SurfaceDark)
                                     .border(0.8.dp, FilmAmber.copy(alpha = 0.75f), RoundedCornerShape(50))
                                     .padding(horizontal = 16.dp, vertical = 7.dp)
                             ) {
@@ -605,7 +605,7 @@ fun CameraScreen(
                                 modifier = Modifier
                                     .size(48.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0x99202022))
+                                    .background(SurfaceElevated)
                                     .border(
                                         width = if (state.showRecipeDrawer) 1.5.dp else 0.dp,
                                         color = if (state.showRecipeDrawer) FilmAmber else Color.Transparent,
@@ -636,7 +636,7 @@ fun CameraScreen(
                                 modifier = Modifier
                                     .size(48.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0x99202022))
+                                    .background(SurfaceElevated)
                                     .border(
                                         width = if (state.showFilterBar || !state.activeParams.isNeutral()) 1.2.dp else 0.dp,
                                         color = if (state.showFilterBar || !state.activeParams.isNeutral()) FilmAmber else Color.Transparent,
@@ -656,7 +656,7 @@ fun CameraScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(Obsidian.copy(alpha = 0.88f))
+                                    .background(Obsidian)
                                     .padding(24.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -960,7 +960,7 @@ fun CameraScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Obsidian.copy(alpha = 0.88f))
+                    .background(Obsidian)
                     .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -1151,7 +1151,8 @@ private fun QuickOptionsCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
-            .background(Color(0xEB1A1A1C))
+            .background(SurfaceDark)
+            .border(1.dp, HairlineDark, RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 22.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
@@ -1295,7 +1296,8 @@ private fun MoreModesCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xEB1A1A1C))
+            .background(SurfaceDark)
+            .border(1.dp, HairlineDark, RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -1574,7 +1576,7 @@ private fun MiniBadge(text: String, color: Color) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(Obsidian.copy(alpha = 0.65f))
+            .background(Obsidian)
             .border(0.7.dp, color.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
             .padding(horizontal = 5.dp, vertical = 2.dp)
     ) {
