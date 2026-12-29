@@ -359,48 +359,9 @@ fun CameraScreen(
                 onQuickMenuClick = { viewModel.toggleQuickPanel() }
             )
 
-            // Quick expandable EV bar when tapping the gold EV readout pill
-            AnimatedVisibility(visible = state.showEvBar) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 4.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(SurfaceDark)
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("EV", style = TabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = FilmAmber)
-                    Spacer(Modifier.width(8.dp))
-                    Slider(
-                        value = state.proState.evIndex.toFloat(),
-                        onValueChange = {
-                            val next = it.toInt()
-                            if (next != state.proState.evIndex) {
-                                if (state.hapticFeedback) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                viewModel.updateProState { p -> p.copy(evIndex = next) }
-                            }
-                        },
-                        valueRange = capabilities.evRangeMin.toFloat()..capabilities.evRangeMax.toFloat(),
-                        colors = SliderDefaults.colors(
-                            thumbColor = FilmAmber,
-                            activeTrackColor = FilmAmber,
-                            inactiveTrackColor = HairlineDark
-                        ),
-                        modifier = Modifier.weight(1f).height(26.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        ColorMath.formatEv(state.proState.evIndex, capabilities.evStep),
-                        style = TabularStyle.copy(fontSize = 11.sp),
-                        color = WarmIvory
-                    )
-                }
-            }
-
             Spacer(Modifier.height(6.dp))
 
-            // === VIEWFINDER ===
+            // === FIXED VIEWFINDER STAGE (constant position & size in every mode) ===
             val frameRatio = when (state.aspectRatio) {
                 AspectRatioOption.RATIO_4_3 -> 3f / 4f
                 AspectRatioOption.RATIO_3_2 -> 2f / 3f
@@ -411,7 +372,10 @@ fun CameraScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .padding(horizontal = 12.dp)
+                    .aspectRatio(3f / 4f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Obsidian),
                 contentAlignment = Alignment.Center
             ) {
                 val frameStyle = state.activeFrame.style
@@ -419,14 +383,14 @@ fun CameraScreen(
 
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = if (showPolaroidBorder) 14.dp else 0.dp)
+                        .padding(horizontal = if (showPolaroidBorder) 10.dp else 0.dp, vertical = if (showPolaroidBorder) 6.dp else 0.dp)
                         .clip(RoundedCornerShape(if (showPolaroidBorder) 6.dp else 0.dp))
                         .background(if (showPolaroidBorder) Color(frameStyle.bgHex) else Obsidian)
                         .padding(
-                            start = if (showPolaroidBorder) 12.dp else 0.dp,
-                            end = if (showPolaroidBorder) 12.dp else 0.dp,
-                            top = if (showPolaroidBorder) 12.dp else 0.dp,
-                            bottom = if (showPolaroidBorder) 46.dp else 0.dp
+                            start = if (showPolaroidBorder) 10.dp else 0.dp,
+                            end = if (showPolaroidBorder) 10.dp else 0.dp,
+                            top = if (showPolaroidBorder) 10.dp else 0.dp,
+                            bottom = if (showPolaroidBorder) 38.dp else 0.dp
                         )
                 ) {
                     Box(
@@ -436,7 +400,7 @@ fun CameraScreen(
                     ) {
                         val currentAfLocked by rememberUpdatedState(state.proState.afLocked)
                         val anyPanelOpen by rememberUpdatedState(
-                            state.showQuickPanel || state.showMorePanel || state.showRecipeDrawer
+                            state.showQuickPanel || state.showMorePanel || state.showRecipeDrawer || state.showFilterBar || state.showEvBar
                         )
 
                         val scaleDetector = remember {
@@ -628,66 +592,61 @@ fun CameraScreen(
                         }
 
                         // Viewfinder bottom controls
-                        if (!state.showQuickPanel && !state.showMorePanel) {
-                            Row(
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
                                 modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0x99202022))
+                                    .border(
+                                        width = if (state.showRecipeDrawer) 1.5.dp else 0.dp,
+                                        color = if (state.showRecipeDrawer) FilmAmber else Color.Transparent,
+                                        shape = CircleShape
+                                    )
+                                    .clickable { viewModel.toggleRecipeDrawer() },
+                                contentAlignment = Alignment.Center
                             ) {
-                                // Bottom-left Tune / Soft Glow button
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(0x99202022))
-                                        .border(
-                                            width = if (state.showRecipeDrawer) 1.5.dp else 0.dp,
-                                            color = if (state.showRecipeDrawer) FilmAmber else Color.Transparent,
-                                            shape = CircleShape
-                                        )
-                                        .clickable { viewModel.toggleRecipeDrawer() },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.AutoFixHigh,
-                                        contentDescription = "Tune film & Polaroid",
-                                        tint = if (state.showRecipeDrawer) FilmAmber else Color.White,
-                                        modifier = Modifier.size(19.dp)
-                                    )
-                                }
-
-                                // Center clean zoom / 35mm focal pills
-                                ZoomPillRow(
-                                    currentZoom = zoomRatio,
-                                    minZoom = capabilities.minZoomRatio,
-                                    maxZoom = capabilities.maxZoomRatio,
-                                    hasUltraWide = capabilities.hasUltraWide,
-                                    focalLength35mmEquiv = capabilities.focalLength35mmEquiv,
-                                    useFocalLengthLabels = state.appSettings.useFocalLengthLabels,
-                                    onSelectZoom = { viewModel.cameraController.setZoomRatio(it) }
+                                Icon(
+                                    imageVector = Icons.Outlined.AutoFixHigh,
+                                    contentDescription = "Tune film & Polaroid",
+                                    tint = if (state.showRecipeDrawer) FilmAmber else Color.White,
+                                    modifier = Modifier.size(19.dp)
                                 )
+                            }
 
-                                // Bottom-right filter recipe button
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(0x99202022))
-                                        .border(
-                                            width = if (state.showFilterBar || !state.activeParams.isNeutral()) 1.2.dp else 0.dp,
-                                            color = if (state.showFilterBar || !state.activeParams.isNeutral()) FilmAmber else Color.Transparent,
-                                            shape = CircleShape
-                                        )
-                                        .clickable { viewModel.toggleFilterBar() },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    TriCircleFilterIcon(
-                                        tint = if (state.showFilterBar || !state.activeParams.isNeutral()) FilmAmber else Color.White
+                            ZoomPillRow(
+                                currentZoom = zoomRatio,
+                                minZoom = capabilities.minZoomRatio,
+                                maxZoom = capabilities.maxZoomRatio,
+                                hasUltraWide = capabilities.hasUltraWide,
+                                focalLength35mmEquiv = capabilities.focalLength35mmEquiv,
+                                useFocalLengthLabels = state.appSettings.useFocalLengthLabels,
+                                onSelectZoom = { viewModel.cameraController.setZoomRatio(it) }
+                            )
+
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0x99202022))
+                                    .border(
+                                        width = if (state.showFilterBar || !state.activeParams.isNeutral()) 1.2.dp else 0.dp,
+                                        color = if (state.showFilterBar || !state.activeParams.isNeutral()) FilmAmber else Color.Transparent,
+                                        shape = CircleShape
                                     )
-                                }
+                                    .clickable { viewModel.toggleFilterBar() },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                TriCircleFilterIcon(
+                                    tint = if (state.showFilterBar || !state.activeParams.isNeutral()) FilmAmber else Color.White
+                                )
                             }
                         }
 
@@ -740,7 +699,7 @@ fun CameraScreen(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
-                                .padding(horizontal = 4.dp, vertical = 12.dp),
+                                .padding(horizontal = 4.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -757,15 +716,137 @@ fun CameraScreen(
                         }
                     }
                 }
+            }
 
-                // === FLOATING QUICK OPTIONS CARD ===
+            // === LOWER CONTROL DECK (all expandable panels overlay here, never shifting the viewfinder) ===
+            var showProfileInfo by remember { mutableStateOf(false) }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    if (state.appSettings.showFilmWatermarkBanner) {
+                        com.seon.camera.ui.components.FilmProfileCenterBadge(
+                            recipe = state.activeRecipe,
+                            onClick = { showProfileInfo = true }
+                        )
+                    }
+
+                    ShutterBar(
+                        latestThumbPath = latestThumbPath,
+                        isCapturing = state.isCapturing,
+                        countdownActive = state.countdownRemaining > 0,
+                        isVideoMode = state.captureMode == CaptureMode.VIDEO,
+                        isRecording = isRecordingVideo,
+                        isVideoPaused = isVideoPaused,
+                        onGalleryClick = { viewModel.navigate(SeonDestination.Gallery) },
+                        onShutterClick = { viewModel.triggerShutter() },
+                        onPauseVideo = { viewModel.togglePauseVideo() },
+                        onFlipCamera = { viewModel.toggleCameraFacing() }
+                    )
+                }
+
+                // EV slider overlay (lower area)
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = state.showEvBar && !state.showQuickPanel && !state.showMorePanel,
+                    enter = slideInVertically { it / 2 } + fadeIn(),
+                    exit = slideOutVertically { it / 2 } + fadeOut(),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(SurfaceDark)
+                            .border(1.dp, HairlineDark, RoundedCornerShape(16.dp))
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("EV", style = TabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = FilmAmber)
+                        Spacer(Modifier.width(8.dp))
+                        Slider(
+                            value = state.proState.evIndex.toFloat(),
+                            onValueChange = {
+                                val next = it.toInt()
+                                if (next != state.proState.evIndex) {
+                                    if (state.hapticFeedback) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    viewModel.updateProState { p -> p.copy(evIndex = next) }
+                                }
+                            },
+                            valueRange = capabilities.evRangeMin.toFloat()..capabilities.evRangeMax.toFloat(),
+                            colors = SliderDefaults.colors(
+                                thumbColor = FilmAmber,
+                                activeTrackColor = FilmAmber,
+                                inactiveTrackColor = HairlineDark
+                            ),
+                            modifier = Modifier.weight(1f).height(26.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            ColorMath.formatEv(state.proState.evIndex, capabilities.evStep),
+                            style = TabularStyle.copy(fontSize = 11.sp),
+                            color = WarmIvory
+                        )
+                    }
+                }
+
+                // PRO control deck overlay (anchored in lower area, leaving viewfinder locked)
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = state.captureMode == CaptureMode.PRO && !state.showMorePanel && !state.showQuickPanel && !state.showFilterBar,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.align(Alignment.TopCenter)
+                ) {
+                    ProControlDeck(
+                        state = state,
+                        capabilities = capabilities,
+                        onSelectDial = { viewModel.selectProDial(it) },
+                        onUpdatePro = { viewModel.updateProState(it) },
+                        onToggle3ALock = { viewModel.toggleAll3ALock() },
+                        onResetPro = { viewModel.resetManualPro() },
+                        onCyclePeakingColor = { viewModel.cyclePeakingColor() }
+                    )
+                }
+
+                // Filter tray overlay (lower area)
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = state.showFilterBar && !state.showMorePanel && !state.showQuickPanel,
+                    enter = slideInVertically { it / 2 } + fadeIn(),
+                    exit = slideOutVertically { it / 2 } + fadeOut(),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(SurfaceDark)
+                        .padding(vertical = 8.dp)
+                ) {
+                    RecipeStrip(
+                        recipes = recipes,
+                        activeRecipeId = state.activeRecipe.id,
+                        favoriteRecipeIds = favoriteRecipeIds,
+                        showHeader = true,
+                        onAddNewClick = { viewModel.navigate(SeonDestination.Recipes) },
+                        onSelect = { viewModel.selectRecipe(it) }
+                    )
+                }
+
+                // Quick options overlay (lower area)
                 androidx.compose.animation.AnimatedVisibility(
                     visible = state.showQuickPanel,
                     enter = slideInVertically { it / 2 } + fadeIn(),
                     exit = slideOutVertically { it / 2 } + fadeOut(),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     QuickOptionsCard(
                         state = state,
@@ -791,14 +872,14 @@ fun CameraScreen(
                     )
                 }
 
-                // === FLOATING MORE MODES CARD ===
+                // More modes overlay (lower area)
                 androidx.compose.animation.AnimatedVisibility(
                     visible = state.showMorePanel,
                     enter = slideInVertically { it / 2 } + fadeIn(),
                     exit = slideOutVertically { it / 2 } + fadeOut(),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     MoreModesCard(
                         activeMode = state.captureMode,
@@ -810,64 +891,6 @@ fun CameraScreen(
                 }
             }
 
-            // === BOTTOM PURE-BLACK CONTROL DECK ===
-            AnimatedVisibility(visible = state.captureMode == CaptureMode.PRO && !state.showMorePanel && !state.showQuickPanel) {
-                ProControlDeck(
-                    state = state,
-                    capabilities = capabilities,
-                    onSelectDial = { viewModel.selectProDial(it) },
-                    onUpdatePro = { viewModel.updateProState(it) },
-                    onToggle3ALock = { viewModel.toggleAll3ALock() },
-                    onResetPro = { viewModel.resetManualPro() },
-                    onCyclePeakingColor = { viewModel.cyclePeakingColor() }
-                )
-            }
-
-            var showProfileInfo by remember { mutableStateOf(false) }
-
-            AnimatedVisibility(visible = state.showFilterBar && !state.showMorePanel && !state.showQuickPanel) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp)
-                ) {
-                    RecipeStrip(
-                        recipes = recipes,
-                        activeRecipeId = state.activeRecipe.id,
-                        favoriteRecipeIds = favoriteRecipeIds,
-                        showHeader = true,
-                        onAddNewClick = { viewModel.navigate(SeonDestination.Recipes) },
-                        onSelect = { viewModel.selectRecipe(it) }
-                    )
-                }
-            }
-
-            if (state.appSettings.showFilmWatermarkBanner && !state.showFilterBar && !state.showMorePanel && !state.showQuickPanel) {
-                Spacer(Modifier.height(6.dp))
-                com.seon.camera.ui.components.FilmProfileCenterBadge(
-                    recipe = state.activeRecipe,
-                    onClick = { showProfileInfo = true }
-                )
-            }
-
-            Spacer(Modifier.height(10.dp))
-
-            if (!state.showMorePanel) {
-                ShutterBar(
-                    latestThumbPath = latestThumbPath,
-                    isCapturing = state.isCapturing,
-                    countdownActive = state.countdownRemaining > 0,
-                    isVideoMode = state.captureMode == CaptureMode.VIDEO,
-                    isRecording = isRecordingVideo,
-                    isVideoPaused = isVideoPaused,
-                    onGalleryClick = { viewModel.navigate(SeonDestination.Gallery) },
-                    onShutterClick = { viewModel.triggerShutter() },
-                    onPauseVideo = { viewModel.togglePauseVideo() },
-                    onFlipCamera = { viewModel.toggleCameraFacing() }
-                )
-                Spacer(Modifier.height(18.dp))
-            }
-
             ModeSwitcherStrip(
                 activeMode = state.captureMode,
                 morePanelOpen = state.showMorePanel,
@@ -877,7 +900,7 @@ fun CameraScreen(
                 onOpenRecipes = { viewModel.navigate(SeonDestination.Recipes) }
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
 
             if (showProfileInfo) {
                 com.seon.camera.ui.components.FilmProfileInfoDialog(
