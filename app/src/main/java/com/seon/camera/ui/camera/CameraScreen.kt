@@ -884,10 +884,7 @@ fun CameraScreen(
                 ) {
                     MoreModesCard(
                         activeMode = state.captureMode,
-                        onSelectMode = { viewModel.setCaptureMode(it) },
-                        onSelectFilmPreset = { id, polaroid -> viewModel.activateModePreset(id, polaroid) },
-                        onOpenRecipes = { viewModel.navigate(SeonDestination.Recipes) },
-                        onOpenGallery = { viewModel.navigate(SeonDestination.Gallery) }
+                        onSelectMode = { viewModel.setCaptureMode(it) }
                     )
                 }
             }
@@ -1064,21 +1061,6 @@ private fun FlagshipTopBar(
                     FlashOption.TORCH -> Icons.Outlined.Highlight to FilmAmber
                 }
                 Icon(icon, contentDescription = "Flash", tint = tint, modifier = Modifier.size(19.dp))
-            }
-
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onPolaroidClick),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.CropPortrait,
-                    contentDescription = "Polaroid frame preview",
-                    tint = if (state.polaroidPreviewEnabled) FilmAmber else WarmIvory.copy(alpha = 0.85f),
-                    modifier = Modifier.size(19.dp)
-                )
             }
 
             // EV amber pill (tap to toggle slider, double-tap to reset to 0.0)
@@ -1291,15 +1273,12 @@ private fun QuickCircleTile(
 }
 
 /**
- * Floating More Modes card.
+ * Lower More Modes card — capture modes only (one location per control).
  */
 @Composable
 private fun MoreModesCard(
     activeMode: CaptureMode,
-    onSelectMode: (CaptureMode) -> Unit,
-    onSelectFilmPreset: (recipeId: String, polaroid: Boolean) -> Unit,
-    onOpenRecipes: () -> Unit,
-    onOpenGallery: () -> Unit
+    onSelectMode: (CaptureMode) -> Unit
 ) {
     data class MoreTile(val label: String, val icon: ImageVector, val active: Boolean, val onClick: () -> Unit)
 
@@ -1309,28 +1288,22 @@ private fun MoreModesCard(
         MoreTile("HDR", Icons.Outlined.HdrOn, activeMode == CaptureMode.HDR) { onSelectMode(CaptureMode.HDR) },
         MoreTile("PORTRAIT", Icons.Outlined.Portrait, activeMode == CaptureMode.PORTRAIT) { onSelectMode(CaptureMode.PORTRAIT) }
     )
-    val row2 = listOf(
-        MoreTile("POLAROID", Icons.Outlined.CropPortrait, false) { onSelectFilmPreset("polaroid_600", true) },
-        MoreTile("35MM", Icons.Outlined.FilterVintage, false) { onSelectFilmPreset("hongdae_35mm", false) },
-        MoreTile("CCD '03", Icons.Outlined.CameraEnhance, false) { onSelectFilmPreset("yeonnam_ccd", false) },
-        MoreTile("CAFE", Icons.Outlined.AutoAwesome, false) { onSelectFilmPreset("seongsu_cafe", false) }
-    )
-    val row3 = listOf(
-        MoreTile("VIDEO", androidx.compose.material.icons.Icons.Outlined.Videocam, activeMode == CaptureMode.VIDEO) { onSelectMode(CaptureMode.VIDEO) },
-        MoreTile("RECIPES", Icons.Outlined.Tune, false, onOpenRecipes),
-        MoreTile("FILM ROLL", Icons.Outlined.PhotoLibrary, false, onOpenGallery),
-        MoreTile("RAW PRO", Icons.Outlined.RawOn, activeMode == CaptureMode.PRO) { onSelectMode(CaptureMode.PRO) }
-    )
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(Color(0xEB1A1A1C))
-            .padding(horizontal = 16.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .padding(horizontal = 16.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        listOf(row1, row2, row3).forEach { tiles ->
+        Text(
+            text = "MODES",
+            style = TabularStyle.copy(fontSize = 10.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold),
+            color = MutedSilver,
+            modifier = Modifier.padding(start = 6.dp)
+        )
+        listOf(row1).forEach { tiles ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start

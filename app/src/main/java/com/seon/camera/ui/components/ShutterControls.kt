@@ -68,7 +68,7 @@ fun ModeSwitcherStrip(
     onOpenRecipes: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val primaryModes = listOf(CaptureMode.PRO, CaptureMode.PHOTO, CaptureMode.PORTRAIT)
+    val primaryModes = listOf(CaptureMode.PHOTO, CaptureMode.PRO, CaptureMode.VIDEO)
     val isSecondaryModeActive = activeMode !in primaryModes
 
     Row(
@@ -85,44 +85,26 @@ fun ModeSwitcherStrip(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(SurfaceElevated)
+                        .clickable(onClick = onToggleMore)
+                        .padding(horizontal = 16.dp, vertical = 7.dp)
                 ) {
                     Text(
-                        text = "PORTRAIT",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            letterSpacing = 0.6.sp
+                        text = "CLOSE MODES",
+                        style = TabularStyle.copy(
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.8.sp
                         ),
-                        color = WarmIvory.copy(alpha = 0.85f),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .clickable { onSelectMode(CaptureMode.PORTRAIT) }
-                            .padding(horizontal = 10.dp, vertical = 7.dp)
+                        color = FilmAmber
                     )
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(SurfaceElevated)
-                            .clickable(onClick = onToggleMore)
-                            .padding(horizontal = 16.dp, vertical = 7.dp)
-                    ) {
-                        Text(
-                            text = "MORE",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 0.6.sp
-                            ),
-                            color = FilmAmber
-                        )
-                    }
                 }
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .clickable(onClick = onOpenRecipes),
                     contentAlignment = Alignment.Center
@@ -131,7 +113,7 @@ fun ModeSwitcherStrip(
                         imageVector = Icons.Outlined.Edit,
                         contentDescription = "Manage film recipes",
                         tint = WarmIvory,
-                        modifier = Modifier.size(21.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
