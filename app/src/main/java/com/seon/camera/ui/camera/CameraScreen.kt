@@ -195,10 +195,12 @@ fun CameraScreen(
         ActivityResultContracts.RequestPermission()
     ) { /* audio records silently if denied */ }
 
+    val isCameraReady by viewModel.cameraController.isCameraReady.collectAsState()
     var focusPoint by remember { mutableStateOf<Offset?>(null) }
     var focusTimeoutTick by remember { mutableStateOf(0) }
     var showShutterFlash by remember { mutableStateOf(false) }
     var retryBindNonce by remember { mutableStateOf(0) }
+    var disabledExtensionModes by remember { mutableStateOf(emptySet<CaptureMode>()) }
 
     LaunchedEffect(focusPoint, focusTimeoutTick) {
         if (focusPoint != null) {
@@ -250,9 +252,11 @@ fun CameraScreen(
         CaptureMode.HDR, CaptureMode.NIGHT, CaptureMode.PORTRAIT, CaptureMode.HI_RES, CaptureMode.VIDEO -> state.captureMode
         else -> CaptureMode.PHOTO
     }
+    val disableCurrentExtension = isExtOrHiRes in disabledExtensionModes
     LaunchedEffect(
         state.useFrontCamera,
         isExtOrHiRes,
+        disableCurrentExtension,
         isWide16x9,
         state.proState.rawDngEnabled,
         state.proState.stabilizationEnabled,
@@ -276,8 +280,21 @@ fun CameraScreen(
             exportResolution = state.exportResolution,
             highQualityJpeg = state.appSettings.highQualityJpeg,
             prioritizeSharpFocus = state.appSettings.prioritizeSharpFocus,
-            forceRebind = retryBindNonce > 0
+            forceRebind = retryBindNonce > 0,
+            disableExtensions = disableCurrentExtension
         )
+    }
+
+    // Auto-fallback if a vendor extension (especially PORTRAIT/BOKEH) binds without throwing
+    // but leaves PreviewView stuck in IDLE (black screen) for > 2.5s.
+    val isExtensionMode = isExtOrHiRes == CaptureMode.PORTRAIT || isExtOrHiRes == CaptureMode.HDR || isExtOrHiRes == CaptureMode.NIGHT
+    LaunchedEffect(isExtensionMode, isExtOrHiRes, isCameraReady, disableCurrentExtension, state.useFrontCamera) {
+        if (isExtensionMode && isCameraReady && !disableCurrentExtension) {
+            delay(2500L)
+            if (previewView.previewStreamState.value != PreviewView.StreamState.STREAMING) {
+                disabledExtensionModes = disabledExtensionModes + isExtOrHiRes
+            }
+        }
     }
 
     // Sync Pro controls instantly when toggling PHOTO <-> PRO without rebinding

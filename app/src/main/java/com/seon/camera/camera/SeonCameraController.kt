@@ -264,7 +264,8 @@ class SeonCameraController(
         exportResolution: ExportResolutionOption = ExportResolutionOption.BALANCED,
         highQualityJpeg: Boolean = true,
         prioritizeSharpFocus: Boolean = true,
-        forceRebind: Boolean = false
+        forceRebind: Boolean = false,
+        disableExtensions: Boolean = false
     ) = bindMutex.withLock {
         isFrontLens = useFrontCamera
         _cameraError.value = null
@@ -279,11 +280,15 @@ class SeonCameraController(
         }
 
         val isVideoMode = captureMode == CaptureMode.VIDEO
-        val requestedExtMode = when (captureMode) {
-            CaptureMode.HDR -> ExtensionMode.HDR
-            CaptureMode.NIGHT -> ExtensionMode.NIGHT
-            CaptureMode.PORTRAIT -> ExtensionMode.BOKEH
-            else -> ExtensionMode.NONE
+        val requestedExtMode = if (disableExtensions) {
+            ExtensionMode.NONE
+        } else {
+            when (captureMode) {
+                CaptureMode.HDR -> ExtensionMode.HDR
+                CaptureMode.NIGHT -> ExtensionMode.NIGHT
+                CaptureMode.PORTRAIT -> ExtensionMode.BOKEH
+                else -> ExtensionMode.NONE
+            }
         }
 
         val isWide16x9 = aspectRatio == AspectRatioOption.RATIO_16_9
@@ -293,7 +298,7 @@ class SeonCameraController(
             CaptureMode.NIGHT -> "NIGHT"
             else -> "STD_${exportResolution.name}_${highQualityJpeg}_${prioritizeSharpFocus}"
         }
-        val sessionKey = "${useFrontCamera}_${requestedExtMode}_${isWide16x9}_${proState.rawDngEnabled}_${proState.stabilizationEnabled}_${desiredCaptureKey}"
+        val sessionKey = "${useFrontCamera}_${requestedExtMode}_${disableExtensions}_${isWide16x9}_${proState.rawDngEnabled}_${proState.stabilizationEnabled}_${desiredCaptureKey}"
 
         val sameOwner = boundLifecycleOwnerRef?.get() === lifecycleOwner
         val preview = previewUseCase
@@ -509,8 +514,14 @@ class SeonCameraController(
                     provider.unbindAll()
                     val p = buildPreview(proState.stabilizationEnabled && canStabilizePreview && !useExtension)
                     val c = buildCapture(desiredCaptureMode, useRawJpeg)
-                    val a = buildAnalysis()
-                    val cam = provider.bindToLifecycle(lifecycleOwner, effectiveSelector, p, c, a)
+                    // Histogram & focus peaking are PRO-only; omit ImageAnalysis during vendor
+                    // extensions (especially PORTRAIT/BOKEH) because many OEM HALs stall or render black.
+                    val cam = if (useExtension) {
+                        provider.bindToLifecycle(lifecycleOwner, effectiveSelector, p, c)
+                    } else {
+                        val a = buildAnalysis()
+                        provider.bindToLifecycle(lifecycleOwner, effectiveSelector, p, c, a)
+                    }
                     Triple(cam, p, c to null)
                 },
                 {
