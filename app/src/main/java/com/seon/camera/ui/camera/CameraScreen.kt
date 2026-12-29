@@ -1150,7 +1150,7 @@ private fun QuickOptionsCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(SurfaceDark)
             .border(1.dp, HairlineDark, RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 22.dp),

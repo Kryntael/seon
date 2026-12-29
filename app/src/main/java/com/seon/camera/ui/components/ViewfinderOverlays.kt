@@ -152,28 +152,48 @@ fun SpiritLevelOverlay(
     rollDegrees: Float,
     modifier: Modifier = Modifier
 ) {
-    val isLevel = abs(rollDegrees) < 1.2f
-    val color = if (isLevel) FilmAmber else Color.White.copy(alpha = 0.48f)
-    Canvas(modifier = modifier.fillMaxSize()) {
+    val isTilted = abs(rollDegrees) > 1.0f
+    val levelAlpha by animateFloatAsState(
+        targetValue = if (isTilted) 1f else 0f,
+        animationSpec = tween(durationMillis = 220),
+        label = "spiritLevelAlpha"
+    )
+    if (levelAlpha <= 0.01f) return
+
+    Canvas(
+        modifier = modifier
+            .fillMaxSize()
+            .alpha(levelAlpha)
+    ) {
         val cx = size.width / 2f
         val cy = size.height / 2f
-        val halfSpan = 58.dp.toPx()
-        val gap = 16.dp.toPx()
+        val halfSpan = 88.dp.toPx()
+        val tickHalf = 6.dp.toPx()
         val rad = Math.toRadians(rollDegrees.coerceIn(-25f, 25f).toDouble())
         val dx = kotlin.math.cos(rad).toFloat()
         val dy = kotlin.math.sin(rad).toFloat()
 
-        // Fixed horizon ticks
-        drawLine(Color.White.copy(alpha = 0.25f), Offset(cx - halfSpan - 12f, cy), Offset(cx - halfSpan, cy), 1.5.dp.toPx())
-        drawLine(Color.White.copy(alpha = 0.25f), Offset(cx + halfSpan, cy), Offset(cx + halfSpan + 12f, cy), 1.5.dp.toPx())
-
-        // Rotating level bar
-        val stroke = if (isLevel) 2.dp.toPx() else 1.2.dp.toPx()
-        drawLine(color, Offset(cx - halfSpan * dx, cy - halfSpan * dy), Offset(cx - gap * dx, cy - gap * dy), stroke)
-        drawLine(color, Offset(cx + gap * dx, cy + gap * dy), Offset(cx + halfSpan * dx, cy + halfSpan * dy), stroke)
-        if (isLevel) {
-            drawCircle(color = FilmAmber, radius = 2.5.dp.toPx(), center = Offset(cx, cy))
-        }
+        val start = Offset(cx - halfSpan * dx, cy - halfSpan * dy)
+        val end = Offset(cx + halfSpan * dx, cy + halfSpan * dy)
+        val brush = Brush.linearGradient(
+            colorStops = arrayOf(
+                0f to Color.Transparent,
+                0.22f to FilmAmber.copy(alpha = 0.85f),
+                0.5f to FilmAmber,
+                0.78f to FilmAmber.copy(alpha = 0.85f),
+                1f to Color.Transparent
+            ),
+            start = start,
+            end = end
+        )
+        drawLine(brush = brush, start = start, end = end, strokeWidth = 1.4.dp.toPx())
+        // Subtle vertical center notch
+        drawLine(
+            color = FilmAmber.copy(alpha = 0.9f),
+            start = Offset(cx, cy - tickHalf),
+            end = Offset(cx, cy + tickHalf),
+            strokeWidth = 1.2.dp.toPx()
+        )
     }
 }
 
