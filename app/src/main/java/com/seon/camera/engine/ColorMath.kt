@@ -121,12 +121,37 @@ object ColorMath {
 
         val hlTrim = params.highlights * 0.05f
 
-        val full = floatArrayOf(
+        val raw = floatArrayOf(
             rGain * (sr + sat) * (1f + hlTrim), rGain * sg, rGain * sb, 0f, baseOffset + pastelR,
             gGain * sr, gGain * (sg + sat) * (1f + hlTrim), gGain * sb, 0f, baseOffset + pastelG,
             bGain * sr, bGain * sg, bGain * (sb + sat) * (1f + hlTrim), 0f, baseOffset + pastelB,
             0f, 0f, 0f, 1f, 0f
         )
+
+        // Prevent highlight channel overflow (> 255) on bright lamps/sky in ColorMatrixColorFilter
+        // and GPU RenderEffect pipelines by scaling RGB gains uniformly across all 3 channels.
+        fun rowPeak(offsetIdx: Int): Float {
+            val base = offsetIdx - 4
+            var posSum = 0f
+            if (raw[base] > 0f) posSum += raw[base]
+            if (raw[base + 1] > 0f) posSum += raw[base + 1]
+            if (raw[base + 2] > 0f) posSum += raw[base + 2]
+            return posSum * 255f + raw[offsetIdx]
+        }
+
+        val maxPeak = maxOf(rowPeak(4), rowPeak(9), rowPeak(14))
+        val full = if (maxPeak > 255f) {
+            val maxOff = maxOf(raw[4], raw[9], raw[14]).coerceAtMost(240f)
+            val denom = (maxPeak - maxOff).coerceAtLeast(1f)
+            val scale = ((255f - maxOff) / denom).coerceIn(0.45f, 1f)
+            FloatArray(20) { i ->
+                val isRgbCoeff = (i in 0..2) || (i in 5..7) || (i in 10..12)
+                if (isRgbCoeff) raw[i] * scale else raw[i]
+            }
+        } else {
+            raw
+        }
+
         if (k >= 0.999f) return full
 
         // Lerp between identity matrix and full matrix by intensity k

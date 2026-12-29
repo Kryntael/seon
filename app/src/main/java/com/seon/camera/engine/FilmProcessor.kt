@@ -150,11 +150,14 @@ object FilmProcessor {
         val sh = (h / scale).coerceAtLeast(16)
         val small = Bitmap.createScaledBitmap(current, sw, sh, true)
         try {
+            val rOff = (-18f + pastelWash * 14f).coerceIn(-24f, 0f)
+            val gOff = (-22f + pastelWash * 12f).coerceIn(-28f, 0f)
+            val bOff = (-26f + pastelWash * 12f).coerceIn(-32f, 0f)
             val bloomColorMatrix = ColorMatrix(
                 floatArrayOf(
-                    1.18f, 0f, 0f, 0f, -24f + pastelWash * 18f,
-                    0f, 1.02f, 0f, 0f, -28f + pastelWash * 12f,
-                    0f, 0f, 0.96f, 0f, -32f + pastelWash * 14f,
+                    1.00f, 0f, 0f, 0f, rOff,
+                    0f, 0.94f, 0f, 0f, gOff,
+                    0f, 0f, 0.90f, 0f, bOff,
                     0f, 0f, 0f, 1f, 0f
                 )
             )

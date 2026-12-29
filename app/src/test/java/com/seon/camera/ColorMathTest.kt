@@ -52,4 +52,31 @@ class ColorMathTest {
         assertEquals("+1.0", ColorMath.formatEv(3, 1f / 3f))
         assertEquals("-0.7", ColorMath.formatEv(-2, 1f / 3f))
     }
+
+    @Test
+    fun allBuiltInProfiles_highlightsNeverOverflowPast255() {
+        val brightSamples = listOf(
+            Triple(255f, 255f, 255f),
+            Triple(255f, 242f, 218f),
+            Triple(239f, 227f, 204f),
+            Triple(255f, 255f, 245f)
+        )
+        com.seon.camera.core.presets.BuiltInRecipes.all.forEach { recipe ->
+            val m = ColorMath.buildColorMatrixArray(recipe.params)
+            brightSamples.forEach { (r, g, b) ->
+                val ro = m[0] * r + m[1] * g + m[2] * b + m[4]
+                val go = m[5] * r + m[6] * g + m[7] * b + m[9]
+                val bo = m[10] * r + m[11] * g + m[12] * b + m[14]
+                assertTrue("${recipe.name} R overflow ($ro) on ($r,$g,$b)", ro <= 255.05f)
+                assertTrue("${recipe.name} G overflow ($go) on ($r,$g,$b)", go <= 255.05f)
+                assertTrue("${recipe.name} B overflow ($bo) on ($r,$g,$b)", bo <= 255.05f)
+            }
+            // Also verify worst-case positive corner of the RGB cube stays <= 255
+            listOf(4, 9, 14).forEach { offIdx ->
+                val b = offIdx - 4
+                val peak = (maxOf(0f, m[b]) + maxOf(0f, m[b + 1]) + maxOf(0f, m[b + 2])) * 255f + m[offIdx]
+                assertTrue("${recipe.name} row peak overflow ($peak)", peak <= 255.05f)
+            }
+        }
+    }
 }
