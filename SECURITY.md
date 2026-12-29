@@ -6,8 +6,8 @@ SEON is currently in pre-release beta:
 
 | Version | Supported |
 | :--- | :---: |
-| `1.0.0-beta.7` | Yes |
-| `< 1.0.0-beta.7` | No |
+| `1.0.0-beta.8` | Yes |
+| `< 1.0.0-beta.8` | No |
 
 ## Privacy Commitment
 

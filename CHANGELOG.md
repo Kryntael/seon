@@ -2,6 +2,22 @@
 
 All notable changes to **SEON (선)** are documented in this file.
 
+## [1.0.0-beta.8] - 2026-12-29
+
+### Fixed
+- **Highlight overflow (`Fuji C200` blue/green disc)**: Normalized RGB `ColorMatrix` headroom (`≤ 255.0`) in `ColorMath`, bounded halation bloom matrix in `FilmProcessor`, and added a regression test covering all 28 built-in profiles (`ColorMathTest`, 22/22 unit tests passing).
+- **Portrait mode black preview**: Omitted `ImageAnalysis` during vendor extension modes (`PORTRAIT`/`HDR`/`NIGHT`) in `SeonCameraController` and added a 2.5s `previewStreamState` auto-fallback watchdog in `CameraScreen`.
+
+### Changed
+- **Pocket Film Camera UI redesign** (keeping all features):
+  - Fixed `3:4` viewfinder size and position across every mode; EV, Pro, Quick, More, and Filter panels overlay the lower deck.
+  - Replaced plain film name badge with a swipeable 35mm **`FilmCanisterSelector`** (`200 ms` load animation, amber dot, monospace `ISO · PROCESS` readout, haptic feedback).
+  - Enforced one location per control (Quick = shooting toggles + Settings, More = secondary capture modes only, primary strip = `PHOTO · PRO · VIDEO · MORE`).
+  - Unified palette around matte blacks + single warm amber accent (`#F5A623`), consistent `Icons.Outlined.*` icons, monospace `TabularStyle` readouts, and `48dp` minimum touch targets.
+  - Solid opaque backgrounds across all panels, sheets, cards, histogram, and badges.
+  - Tilt-only tapered amber spirit level line (`|roll| > 1.0°`) fading cleanly away when level (`220 ms`).
+  - Labelled 3-segment view switcher in Film Roll (**`Roll` | `Grid` | `Contact Sheet`**) with in-app 2×2 Contact Sheet view and export.
+
 ## [1.0.0-beta.7] - 2026-12-29
 
 ### Fixed
