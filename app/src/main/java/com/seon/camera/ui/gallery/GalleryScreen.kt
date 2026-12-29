@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,18 +38,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.AutoAwesomeMosaic
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material.icons.rounded.AutoAwesomeMosaic
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -99,6 +100,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private enum class FilmRollViewMode(val label: String) {
+    ROLL("Roll"),
+    GRID("Grid"),
+    CONTACT_SHEET("Contact Sheet")
+}
+
 @Composable
 fun GalleryScreen(
     photos: List<PhotoRecord>,
@@ -118,7 +125,7 @@ fun GalleryScreen(
 ) {
     var filter by remember { mutableStateOf("ALL") }
     var sortOrder by remember { mutableStateOf(GallerySortOrder.NEWEST) }
-    var rollViewMode by remember { mutableStateOf(true) }
+    var viewMode by remember { mutableStateOf(FilmRollViewMode.ROLL) }
     var selectionMode by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf(emptySet<String>()) }
     var showBulkDeleteDialog by remember { mutableStateOf(false) }
@@ -187,10 +194,10 @@ fun GalleryScreen(
                         Icon(Icons.Rounded.AutoFixHigh, contentDescription = "Batch edit", tint = FilmAmber, modifier = Modifier.size(20.dp))
                     }
                     IconButton(onClick = { onExportContactSheet(photos.filter { it.id in selectedIds }) }, enabled = selectedIds.isNotEmpty()) {
-                        Icon(Icons.Rounded.AutoAwesomeMosaic, contentDescription = "Contact sheet", tint = WarmIvory, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Outlined.AutoAwesomeMosaic, contentDescription = "Contact sheet", tint = WarmIvory, modifier = Modifier.size(20.dp))
                     }
                     IconButton(onClick = { onSetFavoriteMany(selectedIds, true); selectionMode = false; selectedIds = emptySet() }, enabled = selectedIds.isNotEmpty()) {
-                        Icon(Icons.Rounded.Favorite, contentDescription = "Favorite selected", tint = BlushSeoul, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Favorite, contentDescription = "Favorite selected", tint = FilmAmber, modifier = Modifier.size(20.dp))
                     }
                     IconButton(onClick = { showBulkDeleteDialog = true }, enabled = selectedIds.isNotEmpty()) {
                         Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete selected", tint = DangerCoral, modifier = Modifier.size(20.dp))
@@ -203,7 +210,11 @@ fun GalleryScreen(
                     }
                     Column {
                         Text("Film Roll", style = MaterialTheme.typography.titleLarge)
-                        Text("${photos.size} photos · ${sortOrder.label}", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "${photos.size} FRAMES · ${sortOrder.label.uppercase()}",
+                            style = TabularStyle.copy(fontSize = 10.sp, letterSpacing = 0.8.sp),
+                            color = MutedSilver
+                        )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -212,22 +223,11 @@ fun GalleryScreen(
                             val values = GallerySortOrder.entries
                             sortOrder = values[(values.indexOf(sortOrder) + 1) % values.size]
                         }) {
-                            Icon(Icons.Rounded.SwapVert, contentDescription = "Sort order", tint = WarmIvory, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Outlined.SwapVert, contentDescription = "Sort order", tint = WarmIvory, modifier = Modifier.size(20.dp))
                         }
                         IconButton(onClick = { selectionMode = true }) {
                             Icon(Icons.Outlined.CheckBoxOutlineBlank, contentDescription = "Bulk select", tint = WarmIvory, modifier = Modifier.size(19.dp))
                         }
-                        IconButton(onClick = { onExportContactSheet(filtered.take(4)) }) {
-                            Icon(Icons.Rounded.AutoAwesomeMosaic, contentDescription = "Create 2x2 Contact Sheet", tint = WarmIvory, modifier = Modifier.size(20.dp))
-                        }
-                    }
-                    IconButton(onClick = { rollViewMode = !rollViewMode }) {
-                        Icon(
-                            imageVector = if (rollViewMode) Icons.Outlined.GridView else Icons.Outlined.ViewAgenda,
-                            contentDescription = "Toggle roll/grid view",
-                            tint = FilmAmber,
-                            modifier = Modifier.size(20.dp)
-                        )
                     }
                     IconButton(
                         onClick = {
@@ -240,6 +240,53 @@ fun GalleryScreen(
             }
         }
 
+        // Solid labelled 3-segment view switcher: Roll | Grid | Contact Sheet
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .clip(RoundedCornerShape(50))
+                .background(SurfaceDark)
+                .border(1.dp, HairlineDark, RoundedCornerShape(50))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            FilmRollViewMode.entries.forEach { mode ->
+                val selected = mode == viewMode
+                val icon = when (mode) {
+                    FilmRollViewMode.ROLL -> Icons.Outlined.ViewAgenda
+                    FilmRollViewMode.GRID -> Icons.Outlined.GridView
+                    FilmRollViewMode.CONTACT_SHEET -> Icons.Outlined.AutoAwesomeMosaic
+                }
+                Row(
+                    modifier = Modifier
+                        .weight(if (mode == FilmRollViewMode.CONTACT_SHEET) 1.35f else 1f)
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (selected) FilmAmber else Color.Transparent)
+                        .clickable { viewMode = mode }
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = mode.label,
+                        tint = if (selected) Obsidian else MutedSilver,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = mode.label,
+                        fontSize = 11.5.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) Obsidian else MutedSilver,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+
         // Index load recovery warning banner
         if (loadWarning != null) {
             Row(
@@ -247,8 +294,8 @@ fun GalleryScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0x33FFB800))
-                    .border(1.dp, FilmAmber.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+                    .background(SurfaceElevated)
+                    .border(1.dp, FilmAmber, RoundedCornerShape(10.dp))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -315,53 +362,155 @@ fun GalleryScreen(
                     }
                 }
             }
-        } else if (rollViewMode) {
-            LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(filtered, key = { it.id }) { record ->
-                    FilmRollCard(
-                        record = record,
-                        accentHex = recipeMap[record.appliedRecipeId]?.swatchPrimaryHex ?: 0xFFFFB800,
-                        selectionMode = selectionMode,
-                        selected = record.id in selectedIds,
-                        onClick = {
-                            if (selectionMode) toggleSelection(record.id) else onOpenPhoto(record.id)
-                        },
-                        onLongClickSelect = {
-                            selectionMode = true
-                            selectedIds = selectedIds + record.id
-                        },
-                        onToggleFavorite = { onToggleFavorite(record.id) },
-                        onDelete = { onDeletePhoto(record.id) }
-                    )
+        } else when (viewMode) {
+            FilmRollViewMode.ROLL -> {
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(filtered, key = { it.id }) { record ->
+                        FilmRollCard(
+                            record = record,
+                            accentHex = recipeMap[record.appliedRecipeId]?.swatchPrimaryHex ?: 0xFFF5A623,
+                            selectionMode = selectionMode,
+                            selected = record.id in selectedIds,
+                            onClick = {
+                                if (selectionMode) toggleSelection(record.id) else onOpenPhoto(record.id)
+                            },
+                            onLongClickSelect = {
+                                selectionMode = true
+                                selectedIds = selectedIds + record.id
+                            },
+                            onToggleFavorite = { onToggleFavorite(record.id) },
+                            onDelete = { onDeletePhoto(record.id) }
+                        )
+                    }
                 }
             }
-        } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(filtered, key = { it.id }) { record ->
-                    GalleryCell(
-                        record = record,
-                        selectionMode = selectionMode,
-                        selected = record.id in selectedIds,
-                        onClick = {
-                            if (selectionMode) toggleSelection(record.id) else onOpenPhoto(record.id)
-                        },
-                        onLongClickSelect = {
-                            selectionMode = true
-                            selectedIds = selectedIds + record.id
-                        },
-                        onToggleFavorite = { onToggleFavorite(record.id) },
-                        onDelete = { onDeletePhoto(record.id) }
-                    )
+            FilmRollViewMode.GRID -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(filtered, key = { it.id }) { record ->
+                        GalleryCell(
+                            record = record,
+                            selectionMode = selectionMode,
+                            selected = record.id in selectedIds,
+                            onClick = {
+                                if (selectionMode) toggleSelection(record.id) else onOpenPhoto(record.id)
+                            },
+                            onLongClickSelect = {
+                                selectionMode = true
+                                selectedIds = selectedIds + record.id
+                            },
+                            onToggleFavorite = { onToggleFavorite(record.id) },
+                            onDelete = { onDeletePhoto(record.id) }
+                        )
+                    }
+                }
+            }
+            FilmRollViewMode.CONTACT_SHEET -> {
+                val sheets = remember(filtered) { filtered.chunked(4) }
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(sheets.size, key = { "sheet_$it" }) { sheetIdx ->
+                        val group = sheets[sheetIdx]
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(SurfaceDark)
+                                .border(1.dp, HairlineDark, RoundedCornerShape(12.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "SHEET ${sheetIdx + 1} · ${group.size} FRAMES",
+                                    style = TabularStyle.copy(fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold),
+                                    color = FilmAmber
+                                )
+                                Text(
+                                    text = SimpleDateFormat("yyyy.MM.dd", Locale.US).format(Date(group.first().capturedAtMillis)),
+                                    style = TabularStyle.copy(fontSize = 10.sp),
+                                    color = MutedSilver
+                                )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                group.chunked(2).forEachIndexed { rowIdx, rowItems ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        rowItems.forEachIndexed { colIdx, record ->
+                                            val frameNum = rowIdx * 2 + colIdx + 1
+                                            Column(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .clickable { onOpenPhoto(record.id) }
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .aspectRatio(4f / 5f)
+                                                        .clip(RoundedCornerShape(4.dp))
+                                                        .background(Obsidian)
+                                                ) {
+                                                    GalleryCell(
+                                                        record = record,
+                                                        selectionMode = selectionMode,
+                                                        selected = record.id in selectedIds,
+                                                        onClick = {
+                                                            if (selectionMode) toggleSelection(record.id) else onOpenPhoto(record.id)
+                                                        },
+                                                        onLongClickSelect = {
+                                                            selectionMode = true
+                                                            selectedIds = selectedIds + record.id
+                                                        },
+                                                        onToggleFavorite = { onToggleFavorite(record.id) },
+                                                        onDelete = { onDeletePhoto(record.id) }
+                                                    )
+                                                }
+                                                Spacer(Modifier.height(4.dp))
+                                                Text(
+                                                    text = "${frameNum}A · ${record.appliedRecipeName.uppercase().take(14)}",
+                                                    style = TabularStyle.copy(fontSize = 9.sp, letterSpacing = 0.5.sp),
+                                                    color = MutedSilver,
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                        if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                            Button(
+                                onClick = { onExportContactSheet(group) },
+                                colors = ButtonDefaults.buttonColors(containerColor = SurfaceElevated, contentColor = FilmAmber),
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .border(1.dp, FilmAmber, RoundedCornerShape(50))
+                            ) {
+                                Icon(Icons.Outlined.AutoAwesomeMosaic, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Export 2×2 Contact Sheet", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
                 }
             }
         }
