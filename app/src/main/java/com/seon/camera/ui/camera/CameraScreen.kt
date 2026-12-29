@@ -61,9 +61,10 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -602,7 +603,7 @@ fun CameraScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
                                     .background(Color(0x99202022))
                                     .border(
@@ -617,7 +618,7 @@ fun CameraScreen(
                                     imageVector = Icons.Outlined.AutoFixHigh,
                                     contentDescription = "Tune film & Polaroid",
                                     tint = if (state.showRecipeDrawer) FilmAmber else Color.White,
-                                    modifier = Modifier.size(19.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
 
@@ -633,7 +634,7 @@ fun CameraScreen(
 
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
                                     .background(Color(0x99202022))
                                     .border(
@@ -1049,7 +1050,7 @@ private fun FlagshipTopBar(
         ) {
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(onClick = onFlashClick),
                 contentAlignment = Alignment.Center
@@ -1060,26 +1061,27 @@ private fun FlagshipTopBar(
                     FlashOption.ON -> Icons.Outlined.FlashOn to FilmAmber
                     FlashOption.TORCH -> Icons.Outlined.Highlight to FilmAmber
                 }
-                Icon(icon, contentDescription = "Flash", tint = tint, modifier = Modifier.size(19.dp))
+                Icon(icon, contentDescription = "Flash", tint = tint, modifier = Modifier.size(20.dp))
             }
 
             // EV amber pill (tap to toggle slider, double-tap to reset to 0.0)
             Row(
                 modifier = Modifier
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(50))
                     .combinedClickable(
                         onClick = onEvClick,
                         onDoubleClick = onResetEv
                     )
-                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "EV",
-                    style = TabularStyle.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
+                    style = TabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
                     color = if (state.proState.evIndex != 0 || state.showEvBar) FilmAmber else MutedSilver
                 )
-                Spacer(Modifier.width(3.dp))
+                Spacer(Modifier.width(4.dp))
                 Text(
                     text = ColorMath.formatEv(state.proState.evIndex, evStep),
                     style = TabularStyle.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
@@ -1090,12 +1092,12 @@ private fun FlagshipTopBar(
 
         // Right floating circle buttons
         Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(if (state.proState.all3ALocked) FilmAmber else SurfaceDark)
                     .clickable(onClick = onFocusLockClick),
@@ -1105,24 +1107,24 @@ private fun FlagshipTopBar(
                     imageVector = Icons.Outlined.CenterFocusStrong,
                     contentDescription = "3A Lock",
                     tint = if (state.proState.all3ALocked) Obsidian else WarmIvory,
-                    modifier = Modifier.size(19.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
             // Quick options menu button
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
-                    .background(if (state.showQuickPanel) Color.White else SurfaceDark)
+                    .background(if (state.showQuickPanel) FilmAmber else SurfaceDark)
                     .clickable(onClick = onQuickMenuClick),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Apps,
+                    imageVector = Icons.Outlined.GridView,
                     contentDescription = "Quick options",
                     tint = if (state.showQuickPanel) Obsidian else WarmIvory,
-                    modifier = Modifier.size(21.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -1542,10 +1544,10 @@ private fun ProControlDeck(
                 if (pro.focusPeakingEnabled) "PEAK·${pro.peakingColor.label}" else "PEAK",
                 pro.focusPeakingEnabled,
                 { if (!pro.focusPeakingEnabled) onUpdatePro { it.copy(focusPeakingEnabled = true) } else onCyclePeakingColor() },
-                accentColor = PeakingCyan
+                accentColor = FilmAmber
             )
-            IconButton(onClick = onResetPro, modifier = Modifier.size(30.dp)) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Reset Pro", tint = MutedSilver, modifier = Modifier.size(16.dp))
+            IconButton(onClick = onResetPro, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Outlined.Refresh, contentDescription = "Reset Pro", tint = MutedSilver, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -1607,7 +1609,7 @@ private fun PermissionGateScreen(onRequestPermission: () -> Unit) {
                     .border(1.5.dp, FilmAmber, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.CameraAlt, contentDescription = null, tint = FilmAmber, modifier = Modifier.size(34.dp))
+                Icon(Icons.Outlined.CameraAlt, contentDescription = null, tint = FilmAmber, modifier = Modifier.size(34.dp))
             }
             Text("SEON Camera", style = MaterialTheme.typography.headlineMedium)
             Text(

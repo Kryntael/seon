@@ -2,25 +2,26 @@ package com.seon.camera.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// AMOLED Camera Palette
-val Obsidian = Color(0xFF000000)
-val SurfaceDark = Color(0xFF19191B)
-val SurfaceElevated = Color(0xFF242427)
-val SurfaceControl = Color(0xFF2E2E31)
-val SurfaceGlass = Color(0xD919191C)
-val HairlineDark = Color(0xFF2B2B2E)
+// Matte Pocket Film Camera Palette (solid opaque surfaces, zero bleed)
+val Obsidian = Color(0xFF0C0C0E)
+val SurfaceDark = Color(0xFF141416)
+val SurfaceElevated = Color(0xFF1C1C20)
+val SurfaceControl = Color(0xFF26262B)
+val SurfaceGlass = Color(0xFF141416)
+val HairlineDark = Color(0xFF2A2A2E)
 
-val WarmIvory = Color(0xFFF7F7F7)
-val MutedSilver = Color(0xFF9A9AA0)
-val DimSlate = Color(0xFF636368)
+val WarmIvory = Color(0xFFF5F3EE)
+val MutedSilver = Color(0xFF9E9EA4)
+val DimSlate = Color(0xFF68686E)
 
-// Flagship Amber Gold accent (switches, active pills, HDR AUTO, EV readout, active mode)
-val FilmAmber = Color(0xFFFFB800)
-val FilmAmberSoft = Color(0x2EFFB800)
-val ProGold = Color(0xFFFFB800)
+// Single unified warm amber UI accent across the whole camera
+val FilmAmber = Color(0xFFF5A623)
+val FilmAmberSoft = Color(0xFF2A2112)
+val ProGold = FilmAmber
 
+// Semantic / physical film stamp colors
 val DateStampOrange = Color(0xFFFF7A3D)
-val MintCcd = Color(0xFF9BE7D8)
-val BlushSeoul = Color(0xFFF2C6C2)
+val MintCcd = FilmAmber
+val BlushSeoul = FilmAmber
 val DangerCoral = Color(0xFFEF6B63)
 val PeakingCyan = Color(0xFF4FF2E2)

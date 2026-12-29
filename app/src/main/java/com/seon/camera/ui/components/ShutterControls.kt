@@ -15,16 +15,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Cameraswitch
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.rounded.ArrowDropUp
-import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -123,33 +125,36 @@ fun ModeSwitcherStrip(
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 4.dp)
+                        .heightIn(min = 48.dp)
+                        .sizeIn(minWidth = 48.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(if (selected) SurfaceElevated else Color.Transparent)
                         .clickable {
                             if (selected) onQuickPanelFromActive() else onSelectMode(mode)
                         }
-                        .padding(horizontal = if (selected) 14.dp else 10.dp, vertical = 7.dp),
+                        .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
                         Text(
                             text = mode.label,
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontSize = 13.sp,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                letterSpacing = 0.6.sp
+                            style = TabularStyle.copy(
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                letterSpacing = 0.8.sp
                             ),
                             color = if (selected) FilmAmber else WarmIvory.copy(alpha = 0.72f)
                         )
-                        if (selected) {
-                            Spacer(Modifier.width(1.dp))
-                            Icon(
-                                imageVector = Icons.Rounded.ArrowDropUp,
-                                contentDescription = null,
-                                tint = FilmAmber,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
+                        Spacer(Modifier.height(3.dp))
+                        Box(
+                            modifier = Modifier
+                                .width(22.dp)
+                                .height(2.dp)
+                                .clip(RoundedCornerShape(1.dp))
+                                .background(if (selected) FilmAmber else Color.Transparent)
+                        )
                     }
                 }
             }
@@ -159,21 +164,35 @@ fun ModeSwitcherStrip(
             Box(
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
+                    .heightIn(min = 48.dp)
+                    .sizeIn(minWidth = 48.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(if (isSecondaryModeActive) SurfaceElevated else Color.Transparent)
                     .clickable(onClick = onToggleMore)
-                    .padding(horizontal = if (isSecondaryModeActive) 14.dp else 10.dp, vertical = 7.dp),
+                    .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = moreLabel,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontSize = 13.sp,
-                        fontWeight = if (isSecondaryModeActive) FontWeight.SemiBold else FontWeight.Medium,
-                        letterSpacing = 0.6.sp
-                    ),
-                    color = if (isSecondaryModeActive) FilmAmber else WarmIvory.copy(alpha = 0.72f)
-                )
+                androidx.compose.foundation.layout.Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = moreLabel,
+                        style = TabularStyle.copy(
+                            fontSize = 12.sp,
+                            fontWeight = if (isSecondaryModeActive) FontWeight.Bold else FontWeight.Medium,
+                            letterSpacing = 0.8.sp
+                        ),
+                        color = if (isSecondaryModeActive) FilmAmber else WarmIvory.copy(alpha = 0.72f)
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Box(
+                        modifier = Modifier
+                            .width(22.dp)
+                            .height(2.dp)
+                            .clip(RoundedCornerShape(1.dp))
+                            .background(if (isSecondaryModeActive) FilmAmber else Color.Transparent)
+                    )
+                }
             }
         }
     }
@@ -230,19 +249,25 @@ fun ZoomPillRow(
 
             Box(
                 modifier = Modifier
-                    .size(if (selected) (if (useFocalLengthLabels) 46.dp else 38.dp) else 32.dp)
-                    .clip(CircleShape)
-                    .background(if (selected) Color(0xA628282B) else Color.Transparent)
-                    .clickable { onSelectZoom(ratio) },
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (selected) SurfaceElevated else Color.Transparent)
+                    .border(
+                        width = if (selected) 1.dp else 0.dp,
+                        color = if (selected) FilmAmber else Color.Transparent,
+                        shape = RoundedCornerShape(50)
+                    )
+                    .clickable { onSelectZoom(ratio) }
+                    .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = displayText,
                     style = TabularStyle.copy(
-                        fontSize = if (selected && useFocalLengthLabels) 10.sp else 12.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                        fontSize = 11.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                     ),
-                    color = if (selected) FilmAmber else Color.White.copy(alpha = 0.92f)
+                    color = if (selected) FilmAmber else WarmIvory
                 )
             }
         }
@@ -353,7 +378,7 @@ fun ShutterBar(
                 .size(80.dp)
                 .scale(scale)
                 .clip(CircleShape)
-                .border(3.5.dp, Color.White, CircleShape)
+                .border(2.5.dp, FilmAmber, CircleShape)
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -378,7 +403,7 @@ fun ShutterBar(
                     modifier = Modifier
                         .size(66.dp)
                         .clip(CircleShape)
-                        .background(if (countdownActive) FilmAmber else Color.White)
+                        .background(if (countdownActive) FilmAmber else WarmIvory)
                 )
             }
         }
@@ -388,15 +413,16 @@ fun ShutterBar(
             modifier = Modifier
                 .size(50.dp)
                 .clip(CircleShape)
-                .background(SurfaceControl.copy(alpha = 0.72f))
+                .background(SurfaceElevated)
+                .border(1.dp, Color(0xFF2A2A2E), CircleShape)
                 .clickable(onClick = onFlipCamera),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Rounded.Cached,
+                imageVector = Icons.Outlined.Cameraswitch,
                 contentDescription = "Switch camera",
                 tint = WarmIvory,
-                modifier = Modifier.size(25.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
     }
