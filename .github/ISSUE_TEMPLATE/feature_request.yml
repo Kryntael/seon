@@ -1,0 +1,16 @@
+name: Feature Request
+description: Suggest a new feature, Polaroid frame, or film stock recipe
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to see?
+      description: Describe the feature, camera control, or analog film look.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details or References (optional)
+      description: Include JSON recipe ideas, example camera behavior, or device notes.

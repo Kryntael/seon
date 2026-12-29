@@ -1,0 +1,24 @@
+# Gradle & build artifacts
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Keystores & signing secrets
+*.jks
+*.keystore
+signing.properties
+
+# Local release artifacts
+releases/
+
+# OS noise
+.DS_Store
+Thumbs.db

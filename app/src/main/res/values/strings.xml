@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SEON</string>
+    <string name="shortcut_cafe">Seongsu Café</string>
+    <string name="shortcut_polaroid">Polaroid</string>
+    <string name="shortcut_pro">Pro RAW</string>
+    <string name="shortcut_gallery">Film Roll</string>
+</resources>

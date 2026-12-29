@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="cafe_recipe"
+        android:enabled="true"
+        android:icon="@drawable/ic_splash_logo"
+        android:shortcutShortLabel="@string/shortcut_cafe">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.seon.camera"
+            android:targetClass="com.seon.camera.MainActivity">
+            <extra android:name="seon_shortcut" android:value="cafe" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="polaroid_mode"
+        android:enabled="true"
+        android:icon="@drawable/ic_splash_logo"
+        android:shortcutShortLabel="@string/shortcut_polaroid">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.seon.camera"
+            android:targetClass="com.seon.camera.MainActivity">
+            <extra android:name="seon_shortcut" android:value="polaroid" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="pro_raw"
+        android:enabled="true"
+        android:icon="@drawable/ic_splash_logo"
+        android:shortcutShortLabel="@string/shortcut_pro">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.seon.camera"
+            android:targetClass="com.seon.camera.MainActivity">
+            <extra android:name="seon_shortcut" android:value="pro" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="film_roll"
+        android:enabled="true"
+        android:icon="@drawable/ic_splash_logo"
+        android:shortcutShortLabel="@string/shortcut_gallery">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.seon.camera"
+            android:targetClass="com.seon.camera.MainActivity">
+            <extra android:name="seon_shortcut" android:value="gallery" />
+        </intent>
+    </shortcut>
+</shortcuts>
