@@ -48,6 +48,7 @@ import com.seon.camera.ui.theme.FilmAmber
 import com.seon.camera.ui.theme.MintCcd
 import com.seon.camera.ui.theme.Obsidian
 import com.seon.camera.ui.theme.ProGold
+import com.seon.camera.ui.theme.SurfaceDark
 import com.seon.camera.ui.theme.WarmIvory
 import java.text.SimpleDateFormat
 import java.util.Date
