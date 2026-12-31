@@ -30,15 +30,17 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest
 
       - name: Build Debug APK
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: ./gradlew :app:assembleDebug
 
       - name: Upload Debug APK artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
         with:
           name: seon-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
-      - name: Build Signed Release APK (when signing secrets are set)
+      - name: Build Signed Release APKs (when signing secrets are set)
         env:
           SEON_KEYSTORE_BASE64: ${{ secrets.SEON_KEYSTORE_BASE64 }}
           SEON_KEYSTORE_PASSWORD: ${{ secrets.SEON_KEYSTORE_PASSWORD }}
@@ -55,26 +57,34 @@ jobs:
           SEON_KEYSTORE_PATH="$KS_PATH" ./gradlew :app:assembleRelease
           rm -f "$KS_PATH"
 
-      - name: Upload Signed Release APK artifact
+      - name: Upload Signed Release APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: seon-release-signed-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: seon-release-signed-apks
+          path: |
+            app/build/outputs/apk/release/app-universal-release.apk
+            app/build/outputs/apk/release/app-arm64-v8a-release.apk
+            app/build/outputs/apk/release/app-armeabi-v7a-release.apk
           if-no-files-found: ignore
 
-      - name: Attach APKs to GitHub Release on tags
+      - name: Attach Release APKs to GitHub Release on tags
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          VERSIONED_DEBUG="seon-${TAG}-debug.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$VERSIONED_DEBUG"
-          ASSETS=("$VERSIONED_DEBUG")
-          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            VERSIONED_RELEASE="seon-${TAG}-release-signed.apk"
-            cp app/build/outputs/apk/release/app-release.apk "$VERSIONED_RELEASE"
-            ASSETS+=("$VERSIONED_RELEASE")
+          ASSETS=()
+          for ABI in universal arm64-v8a armeabi-v7a; do
+            SRC="app/build/outputs/apk/release/app-${ABI}-release.apk"
+            if [ -f "$SRC" ]; then
+              DST="seon-${TAG}-${ABI}-release-signed.apk"
+              cp "$SRC" "$DST"
+              ASSETS+=("$DST")
+            fi
+          done
+          if [ ${#ASSETS[@]} -eq 0 ]; then
+            echo "::error::No signed release APKs found to attach for ${TAG}."
+            exit 1
           fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "SEON $TAG" --generate-notes
           gh release upload "$TAG" "${ASSETS[@]}" --clobber
