@@ -4,11 +4,14 @@ A daily-driver Android camera app built with **Kotlin**, **Jetpack Compose**, an
 
 ## Highlights
 
-- **Candid 35mm / CCD / Classic / Cine Film Profiles (28 unified presets)**
-  - Unified metadata format across every profile: **Display Name**, **Full Film Name**, **Processing**, **ISO**, and **Process Code** (`C-41`, `E-6`, `ECN-2`, `B&W`, `CCD`, `INST`, etc.)
+- **Candid 35mm / CCD / Classic / Cine / B&W Film Profiles (43 unified presets)**
+  - Unified metadata format across every profile: **Display Name**, **Full Film Name**, **Processing**, **ISO**, and **Process Code** (`C-41`, `E-6`, `ECN-2`, `B&W`, `CCD`, `INST`, `EXP`, etc.)
   - **Classic & Slide stocks (13)**: `Portra 160`, `Portra 400`, `Portra 800`, `Gold 200`, `Ultramax 400`, `Ektar 100`, `Fuji C200`, `X-Tra 400`, `Pro 400H`, `Classic Chrome` (`Fujifilm Provia 100F (profile)`), `Velvia 100`, `Kodachrome 64`, `Ektachrome 100`
-  - **Cine stocks (5, `Cine negative → 2383 print film`)**: `Vision3 50D`, `Vision3 250D`, `Vision3 200T`, `Vision3 500T`, `Verita 200D`
-  - **Seoul / Café / CCD / Instant (10)**: `Clean Natural`, `Seongsu Café`, `Hannam Pastel`, `Yeonnam CCD '03`, `Busan Film 400`, `Euljiro Night`, `Hongdae 35mm`, `Jeju Milk`, `Instant 600`, and `Seoul Mono 400`
+  - **Cine stocks (6)**: `Vision3 50D`, `Vision3 250D`, `Vision3 200T`, `Vision3 500T`, `Verita 200D`, `Halation 800T`
+  - **Café, Festive & Night / 35mm (13)**: `Clean Natural`, `Seongsu Café`, `Hannam Pastel`, `Jeju Milk`, `Golden Chai`, `Diwali Amber`, `Monsoon Café`, `Busan Film 400`, `Euljiro Night`, `Hongdae 35mm`, `Sodium Night`, `Monsoon Blue`, `Expired 200`
+  - **Y2K / CCD (4)**: `Yeonnam CCD '03`, `Pocket CCD '04`, `Warm CCD '06`, `Night Flash '02`
+  - **Instant (2)**: `Instant 600`, `Instant Soft`
+  - **B&W (5)**: `Seoul Mono 400`, `HP5 Plus 400`, `Tri-X 400`, `Acros 100`, `Delta 3200`
   - Retro color-block **`FilmProfileCard`** UI with geometric stepped diagonal vector stripes and bold ISO typography across the Camera tray (with header & dashed `+ NEW` card), Recipes screen, Gallery batch edit dialog, Editor strip, and **Film Profile Info Dialog**
   - Centered warm italic serif **profile badge** + ISO readout above the shutter bar (tap for full film details)
   - Category filter chips (`All`, `Favorites`, `Classic`, `Cine`, `Cafe`, `CCD`, `35mm`, `Instant`, `B&W`, `Custom`)
