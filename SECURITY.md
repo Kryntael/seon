@@ -2,12 +2,12 @@
 
 ## Supported Versions
 
-SEON is currently in pre-release beta:
+Only the latest stable release receives security fixes:
 
 | Version | Supported |
 | :--- | :---: |
-| `1.0.0-beta.8` | Yes |
-| `< 1.0.0-beta.8` | No |
+| `1.0.0` | Yes |
+| `< 1.0.0` | No |
 
 ## Privacy Commitment
 

@@ -2,6 +2,16 @@
 
 All notable changes to **SEON (선)** are documented in this file.
 
+## [1.0.0] - 2026-12-31
+
+First official stable release of SEON (선), graduating the tested `1.0.0-beta.8` build.
+
+### Changed
+- Promoted `1.0.0-beta.8` to stable release **`1.0.0`** (`versionCode = 9`).
+- Release APKs are now split by architecture (**Universal**, **ARM64 / `arm64-v8a`**, and **ARMv7 / `armeabi-v7a`**) and published release-only (no debug APK attached to GitHub Releases).
+- Updated GitHub Actions release workflow so stable `v*` tags are published as **Latest** while tags with a pre-release suffix (e.g., `-beta`) are marked as **Pre-release**.
+- Updated security policy and issue template references from beta to `1.0.0`.
+
 ## [1.0.0-beta.8] - 2026-12-29
 
 ### Fixed

@@ -86,5 +86,11 @@ jobs:
             echo "::error::No signed release APKs found to attach for ${TAG}."
             exit 1
           fi
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "SEON $TAG" --generate-notes
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            if [[ "$TAG" == *-* ]]; then
+              gh release create "$TAG" --prerelease --title "SEON $TAG" --generate-notes
+            else
+              gh release create "$TAG" --latest --title "SEON $TAG" --generate-notes
+            fi
+          fi
           gh release upload "$TAG" "${ASSETS[@]}" --clobber
