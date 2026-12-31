@@ -54,6 +54,18 @@ android {
         }
     }
 
+    splits {
+        abi {
+            val enableSplits = gradle.startParameter.taskNames.any {
+                it.contains("Release", ignoreCase = true)
+            } || (project.findProperty("abiSplits") as? String)?.toBoolean() == true
+            isEnable = enableSplits
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
