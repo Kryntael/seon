@@ -508,10 +508,13 @@ fun CameraScreen(
                             SpiritLevelOverlayHost(rollAngleFlow = viewModel.rollAngleDegrees)
                         }
 
-                        LiveDateStampOverlay(
-                            style = state.activeParams.dateStampStyle,
-                            position = state.activeParams.dateStampPosition
-                        )
+                        val frameShowsDate = state.activeFrame.style != PolaroidFrameStyle.NONE && state.activeFrame.showDateInFrame
+                        if (!frameShowsDate) {
+                            LiveDateStampOverlay(
+                                style = state.activeParams.dateStampStyle,
+                                position = state.activeParams.dateStampPosition
+                            )
+                        }
 
                         FocusReticleOverlay(position = focusPoint)
 

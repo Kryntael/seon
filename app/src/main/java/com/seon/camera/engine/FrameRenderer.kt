@@ -186,17 +186,28 @@ object FrameRenderer {
         canvas.drawBitmap(photo, sidePad, rebateBand, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
 
         // Amber film rebate markings
+        val baseMarkSize = (rebateBand * 0.24f).coerceIn(9f, 40f)
         val markPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(232, 176, 126)
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            textSize = (rebateBand * 0.24f).coerceIn(9f, 40f)
+            textSize = baseMarkSize
             letterSpacing = 0.08f
         }
         val frameNum = ((timestampMillis / 1000L) % 36L).toInt() + 1
-        markPaint.textAlign = Paint.Align.LEFT
-        canvas.drawText("SEON 400  •  ${recipeName.uppercase().take(12)}", sidePad, rebateBand * 0.88f, markPaint)
+        val frameLabel = "${frameNum}A"
         markPaint.textAlign = Paint.Align.RIGHT
-        canvas.drawText("${frameNum}A", outW - sidePad, rebateBand * 0.88f, markPaint)
+        val frameLabelWidth = markPaint.measureText(frameLabel)
+        canvas.drawText(frameLabel, outW - sidePad, rebateBand * 0.88f, markPaint)
+
+        val leftLabel = resolveRebateLabel(recipeName)
+        val maxLeftWidth = (outW - sidePad * 2f - frameLabelWidth - rebateBand * 0.5f).coerceAtLeast(40f)
+        val measuredLeft = markPaint.measureText(leftLabel)
+        if (measuredLeft > maxLeftWidth) {
+            markPaint.textSize = (baseMarkSize * (maxLeftWidth / measuredLeft)).coerceAtLeast(8f)
+        }
+        markPaint.textAlign = Paint.Align.LEFT
+        canvas.drawText(leftLabel, sidePad, rebateBand * 0.88f, markPaint)
+        markPaint.textSize = baseMarkSize
 
         val dateStr = if (config.showDateInFrame) {
             SimpleDateFormat("''yy MM dd", Locale.US).format(Date(timestampMillis))
@@ -211,6 +222,19 @@ object FrameRenderer {
         }
 
         return result
+    }
+
+    /**
+     * Builds the 35mm rebate text using the matching built-in profile's actual ISO rating
+     * (never hardcoding 400 or truncating names like "EULJIRO NIGHT").
+     */
+    fun resolveRebateLabel(recipeName: String): String {
+        val trimmed = recipeName.trim()
+        val matchedIso = com.seon.camera.core.presets.BuiltInRecipes.all
+            .firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
+            ?.isoRating
+        val prefix = if (matchedIso != null && matchedIso > 0) "SEON $matchedIso" else "SEON"
+        return if (trimmed.isNotEmpty()) "$prefix  •  ${trimmed.uppercase(Locale.US)}" else prefix
     }
 
     /**
@@ -252,7 +276,7 @@ object FrameRenderer {
         }
 
         val dateStr = SimpleDateFormat("yyyy.MM.dd", Locale.US).format(Date(timestampMillis))
-        canvas.drawText(title.uppercase(), pad.toFloat(), 66f, amberPaint)
+        canvas.drawText(title.uppercase(Locale.US), pad.toFloat(), 66f, amberPaint)
         mutedPaint.textAlign = Paint.Align.RIGHT
         canvas.drawText(dateStr, (outW - pad).toFloat(), 66f, mutedPaint)
         mutedPaint.textAlign = Paint.Align.LEFT
@@ -279,12 +303,12 @@ object FrameRenderer {
             }
             canvas.drawBitmap(src, cropRect, RectF(x.toFloat(), y.toFloat(), (x + cellW).toFloat(), (y + cellH).toFloat()), imgPaint)
 
-            val caption = "${i + 1}A  ·  ${labels.getOrNull(i).orEmpty().uppercase().take(20)}"
+            val caption = "${i + 1}A  ·  ${labels.getOrNull(i).orEmpty().uppercase(Locale.US).take(26)}"
             canvas.drawText(caption, x.toFloat(), (y + cellH + 30).toFloat(), mutedPaint)
         }
 
         mutedPaint.textAlign = Paint.Align.CENTER
-        canvas.drawText("SEON 400  •  DEVELOPED FROM ORIGINAL", outW * 0.5f, (outH - 28).toFloat(), mutedPaint)
+        canvas.drawText("SEON  •  DEVELOPED FROM ORIGINAL", outW * 0.5f, (outH - 28).toFloat(), mutedPaint)
         return sheet
     }
 }
