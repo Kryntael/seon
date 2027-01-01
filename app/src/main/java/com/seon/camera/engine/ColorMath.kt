@@ -128,18 +128,26 @@ object ColorMath {
             0f, 0f, 0f, 1f, 0f
         )
 
-        // Prevent highlight channel overflow (> 255) on bright lamps/sky in ColorMatrixColorFilter
-        // and GPU RenderEffect pipelines by scaling RGB gains uniformly across all 3 channels.
-        fun rowPeak(offsetIdx: Int): Float {
+        // Prevent highlight overflow (> 255) on neutral white and sunlit highlight tones in
+        // ColorMatrixColorFilter and GPU RenderEffect pipelines without over-penalizing saturated
+        // profiles (summing only positive coefficients crushes white down to muddy gray).
+        val highlightAnchors = arrayOf(
+            floatArrayOf(255f, 255f, 255f),
+            floatArrayOf(255f, 242f, 218f),
+            floatArrayOf(239f, 227f, 204f),
+            floatArrayOf(255f, 255f, 245f)
+        )
+        fun rowHighlightPeak(offsetIdx: Int): Float {
             val base = offsetIdx - 4
-            var posSum = 0f
-            if (raw[base] > 0f) posSum += raw[base]
-            if (raw[base + 1] > 0f) posSum += raw[base + 1]
-            if (raw[base + 2] > 0f) posSum += raw[base + 2]
-            return posSum * 255f + raw[offsetIdx]
+            var peak = Float.NEGATIVE_INFINITY
+            for (s in highlightAnchors) {
+                val v = raw[base] * s[0] + raw[base + 1] * s[1] + raw[base + 2] * s[2] + raw[offsetIdx]
+                if (v > peak) peak = v
+            }
+            return peak
         }
 
-        val maxPeak = maxOf(rowPeak(4), rowPeak(9), rowPeak(14))
+        val maxPeak = maxOf(rowHighlightPeak(4), rowHighlightPeak(9), rowHighlightPeak(14))
         val full = if (maxPeak > 255f) {
             val maxOff = maxOf(raw[4], raw[9], raw[14]).coerceAtMost(240f)
             val denom = (maxPeak - maxOff).coerceAtLeast(1f)

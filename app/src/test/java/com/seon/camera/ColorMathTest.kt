@@ -71,12 +71,12 @@ class ColorMathTest {
                 assertTrue("${recipe.name} G overflow ($go) on ($r,$g,$b)", go <= 255.05f)
                 assertTrue("${recipe.name} B overflow ($bo) on ($r,$g,$b)", bo <= 255.05f)
             }
-            // Also verify worst-case positive corner of the RGB cube stays <= 255
-            listOf(4, 9, 14).forEach { offIdx ->
-                val b = offIdx - 4
-                val peak = (maxOf(0f, m[b]) + maxOf(0f, m[b + 1]) + maxOf(0f, m[b + 2])) * 255f + m[offIdx]
-                assertTrue("${recipe.name} row peak overflow ($peak)", peak <= 255.05f)
-            }
+            // Also verify neutral white (255,255,255) stays crisp (not crushed gray) and <= 255
+            val wr = (m[0] + m[1] + m[2]) * 255f + m[4]
+            val wg = (m[5] + m[6] + m[7]) * 255f + m[9]
+            val wb = (m[10] + m[11] + m[12]) * 255f + m[14]
+            assertTrue("${recipe.name} white overflow ($wr,$wg,$wb)", maxOf(wr, wg, wb) <= 255.05f)
+            assertTrue("${recipe.name} white crushed ($wr,$wg,$wb)", minOf(wr, wg, wb) >= 225f)
         }
     }
 }

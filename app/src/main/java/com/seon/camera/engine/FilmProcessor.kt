@@ -110,8 +110,8 @@ object FilmProcessor {
                 drawFilmGrain(canvas, w, h, params.grainAmount * intensity, params.grainSize, params.isMonochrome, seed)
             }
 
-            // 9. Retro LED / film date stamp
-            if (params.dateStampStyle != DateStampStyle.OFF) {
+            // 9. Retro LED / film date stamp (skip when the frame border already prints the date)
+            if (shouldDrawInPhotoDateStamp(params.dateStampStyle, frameConfig)) {
                 drawDateStamp(canvas, w, h, params.dateStampStyle, params.dateStampPosition, timestampMillis)
             }
         } catch (t: Throwable) {
@@ -407,6 +407,14 @@ object FilmProcessor {
         val padX = minDim * 0.055f
         val padY = minDim * 0.055f
 
+        val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            textSize = fontSize
+            letterSpacing = 0.08f
+            color = Color.argb(128, 10, 10, 12)
+            maskFilter = BlurMaskFilter(fontSize * 0.22f, BlurMaskFilter.Blur.NORMAL)
+        }
+
         val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             textSize = fontSize
@@ -432,7 +440,19 @@ object FilmProcessor {
             DateStampPosition.TOP_RIGHT -> padY + fontSize
         }
 
+        val shadowOffset = (fontSize * 0.055f).coerceAtLeast(1f)
+        canvas.drawText(text, x + shadowOffset, y + shadowOffset, shadowPaint)
         canvas.drawText(text, x, y, glowPaint)
         canvas.drawText(text, x, y, corePaint)
+    }
+
+    /**
+     * Suppresses the in-photo LED date stamp when a Polaroid or 35mm frame is already
+     * printing the date in its border so the date never appears twice.
+     */
+    fun shouldDrawInPhotoDateStamp(style: DateStampStyle, frameConfig: FrameConfig): Boolean {
+        if (style == DateStampStyle.OFF) return false
+        val frameShowsDate = frameConfig.style != PolaroidFrameStyle.NONE && frameConfig.showDateInFrame
+        return !frameShowsDate
     }
 }
