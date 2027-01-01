@@ -9,9 +9,11 @@ class FilmCatalogFormatTest {
 
     @Test
     fun allBuiltInProfiles_haveUnifiedMetadataFormat() {
-        assertEquals(28, BuiltInRecipes.all.size)
+        assertEquals(43, BuiltInRecipes.all.size)
         val ids = BuiltInRecipes.all.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
+        val names = BuiltInRecipes.all.map { it.name }
+        assertEquals(names.size, names.distinct().size)
 
         BuiltInRecipes.all.forEach { recipe ->
             assertTrue("Missing fullFilmName for ${recipe.id}", recipe.fullFilmName.isNotBlank())

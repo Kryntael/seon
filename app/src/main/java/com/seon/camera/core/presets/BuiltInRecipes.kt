@@ -914,6 +914,503 @@ object BuiltInRecipes {
         cardTextHex = 0xFFFFF6F0
     )
 
+    // ─── Classic & Night Monochrome (B&W) Profiles ──────────────────────────────
+
+    val HP5_400 = FilmRecipe(
+        id = "hp5_400",
+        name = "HP5 Plus 400",
+        shortName = "HP5",
+        category = "B&W",
+        description = "Forgiving documentary monochrome with wide shadow latitude and medium silver grain.",
+        swatchPrimaryHex = 0xFF4B4E52,
+        swatchSecondaryHex = 0xFF222427,
+        params = FilmRecipeParams(
+            exposure = 0.06f,
+            contrast = 0.14f,
+            fade = 0.18f,
+            highlights = -0.10f,
+            shadows = 0.16f,
+            saturation = 0f,
+            grainAmount = 0.34f,
+            grainSize = GrainSize.MEDIUM,
+            vignette = 0.22f,
+            isMonochrome = true
+        ),
+        isBuiltIn = true,
+        fullFilmName = "Ilford HP5 Plus 400",
+        processing = "B&W negative → print",
+        isoRating = 400,
+        processCode = "135 · B&W",
+        stripeAccentHex = 0xFFD2D5DA,
+        cardTextHex = 0xFFF5F6F8
+    )
+
+    val TRIX_400 = FilmRecipe(
+        id = "trix_400",
+        name = "Tri-X 400",
+        shortName = "TX400",
+        category = "B&W",
+        description = "Punchy street photojournalism B&W with deep blacks and gritty classic grain.",
+        swatchPrimaryHex = 0xFF2E2E30,
+        swatchSecondaryHex = 0xFF121214,
+        params = FilmRecipeParams(
+            exposure = 0.02f,
+            contrast = 0.38f,
+            fade = 0.08f,
+            highlights = 0.04f,
+            shadows = -0.14f,
+            saturation = 0f,
+            grainAmount = 0.46f,
+            grainSize = GrainSize.COARSE,
+            vignette = 0.28f,
+            isMonochrome = true
+        ),
+        isBuiltIn = true,
+        fullFilmName = "Kodak Tri-X 400",
+        processing = "B&W negative → print",
+        isoRating = 400,
+        processCode = "135 · B&W",
+        stripeAccentHex = 0xFFE8C547,
+        cardTextHex = 0xFFF8F6F0
+    )
+
+    val ACROS_100 = FilmRecipe(
+        id = "acros_100",
+        name = "Acros 100",
+        shortName = "ACROS",
+        category = "B&W",
+        description = "Ultra-fine archival monochrome with crisp micro-contrast and clean highlights.",
+        swatchPrimaryHex = 0xFF3E4448,
+        swatchSecondaryHex = 0xFF1C2023,
+        params = FilmRecipeParams(
+            exposure = 0.02f,
+            contrast = 0.22f,
+            fade = 0.04f,
+            highlights = -0.06f,
+            shadows = 0.02f,
+            saturation = 0f,
+            grainAmount = 0.10f,
+            grainSize = GrainSize.FINE,
+            vignette = 0.14f,
+            isMonochrome = true
+        ),
+        isBuiltIn = true,
+        fullFilmName = "Fujifilm Neopan Acros 100",
+        processing = "B&W negative → print",
+        isoRating = 100,
+        processCode = "135 · B&W",
+        stripeAccentHex = 0xFF9AC5C2,
+        cardTextHex = 0xFFF3F6F7
+    )
+
+    val DELTA_3200 = FilmRecipe(
+        id = "delta_3200",
+        name = "Delta 3200",
+        shortName = "D3200",
+        category = "B&W",
+        description = "High-ISO night monochrome with expressive coarse grain and lifted charcoal blacks.",
+        swatchPrimaryHex = 0xFF3A3634,
+        swatchSecondaryHex = 0xFF191716,
+        params = FilmRecipeParams(
+            exposure = 0.24f,
+            contrast = 0.24f,
+            fade = 0.24f,
+            highlights = -0.04f,
+            shadows = 0.18f,
+            saturation = 0f,
+            glowHalation = 0.18f,
+            grainAmount = 0.60f,
+            grainSize = GrainSize.COARSE,
+            vignette = 0.36f,
+            isMonochrome = true
+        ),
+        isBuiltIn = true,
+        fullFilmName = "Ilford Delta 3200",
+        processing = "Pushed B&W negative",
+        isoRating = 3200,
+        processCode = "135 · B&W",
+        stripeAccentHex = 0xFFA6A09B,
+        cardTextHex = 0xFFF4F2EF
+    )
+
+    // ─── Y2K / 2000s CCD Digicam Profiles ───────────────────────────────────────
+
+    val POCKET_CCD_04 = FilmRecipe(
+        id = "pocket_ccd_04",
+        name = "Pocket CCD '04",
+        shortName = "CCD 04",
+        category = "CCD",
+        description = "Cool silver-era pocket digicam look with crisp flash contrast and edge fringing.",
+        swatchPrimaryHex = 0xFF4F6B88,
+        swatchSecondaryHex = 0xFF283747,
+        params = FilmRecipeParams(
+            exposure = 0.08f,
+            contrast = 0.22f,
+            fade = 0.12f,
+            highlights = 0.08f,
+            shadows = -0.02f,
+            temperature = -0.18f,
+            tint = -0.04f,
+            saturation = 1.04f,
+            vibrance = 0.14f,
+            glowHalation = 0.20f,
+            grainAmount = 0.26f,
+            grainSize = GrainSize.MEDIUM,
+            chromaticAberration = 0.22f,
+            vignette = 0.22f,
+            dateStampStyle = DateStampStyle.CCD_MINT,
+            dateStampPosition = DateStampPosition.BOTTOM_RIGHT
+        ),
+        isBuiltIn = true,
+        fullFilmName = "SEON Pocket Digicam 2004",
+        processing = "Digital CCD scan",
+        isoRating = 200,
+        processCode = "CCD · 2004",
+        stripeAccentHex = 0xFFC5DCE8,
+        cardTextHex = 0xFFF4F9FC
+    )
+
+    val WARM_CCD_06 = FilmRecipe(
+        id = "warm_ccd_06",
+        name = "Warm CCD '06",
+        shortName = "CCD 06",
+        category = "CCD",
+        description = "Nostalgic warm-flash compact digicam with gentle bloom and creamy skin highlights.",
+        swatchPrimaryHex = 0xFF8C6E52,
+        swatchSecondaryHex = 0xFF4E3A28,
+        params = FilmRecipeParams(
+            exposure = 0.12f,
+            contrast = 0.14f,
+            fade = 0.18f,
+            highlights = -0.06f,
+            shadows = 0.12f,
+            temperature = 0.22f,
+            tint = 0.06f,
+            saturation = 1.02f,
+            vibrance = 0.12f,
+            pastelWash = 0.12f,
+            glowHalation = 0.28f,
+            grainAmount = 0.28f,
+            grainSize = GrainSize.MEDIUM,
+            chromaticAberration = 0.18f,
+            vignette = 0.24f,
+            dateStampStyle = DateStampStyle.FILM_WHITE,
+            dateStampPosition = DateStampPosition.BOTTOM_RIGHT
+        ),
+        isBuiltIn = true,
+        fullFilmName = "SEON Disposable CCD 2006",
+        processing = "Digital CCD scan",
+        isoRating = 100,
+        processCode = "CCD · 2006",
+        stripeAccentHex = 0xFFF4D19B,
+        cardTextHex = 0xFFFFF8EE
+    )
+
+    val NIGHT_FLASH_02 = FilmRecipe(
+        id = "night_flash_02",
+        name = "Night Flash '02",
+        shortName = "FLSH02",
+        category = "CCD",
+        description = "Direct-flash Y2K party digicam with punchy contrast, halation, and deep vignette.",
+        swatchPrimaryHex = 0xFF2B3E52,
+        swatchSecondaryHex = 0xFF131D28,
+        params = FilmRecipeParams(
+            exposure = 0.04f,
+            contrast = 0.30f,
+            fade = 0.10f,
+            highlights = 0.16f,
+            shadows = -0.08f,
+            temperature = -0.12f,
+            tint = -0.10f,
+            saturation = 1.06f,
+            vibrance = 0.16f,
+            glowHalation = 0.38f,
+            grainAmount = 0.44f,
+            grainSize = GrainSize.COARSE,
+            chromaticAberration = 0.26f,
+            vignette = 0.40f,
+            dateStampStyle = DateStampStyle.CLASSIC_ORANGE,
+            dateStampPosition = DateStampPosition.BOTTOM_RIGHT
+        ),
+        isBuiltIn = true,
+        fullFilmName = "SEON Night Flash CCD 2002",
+        processing = "Direct-flash CCD scan",
+        isoRating = 800,
+        processCode = "CCD · 2002",
+        stripeAccentHex = 0xFFFF7A3D,
+        cardTextHex = 0xFFF2F6FA
+    )
+
+    // ─── Night, Neon & Tungsten Profiles ────────────────────────────────────────
+
+    val HALATION_800T = FilmRecipe(
+        id = "halation_800t",
+        name = "Halation 800T",
+        shortName = "800T",
+        category = "Cine",
+        description = "Remjet-free tungsten night stock with dreamy halation around streetlamps and neon.",
+        swatchPrimaryHex = 0xFF1F4B63,
+        swatchSecondaryHex = 0xFF102735,
+        params = FilmRecipeParams(
+            exposure = -0.04f,
+            contrast = 0.20f,
+            fade = 0.16f,
+            highlights = 0.10f,
+            shadows = 0.10f,
+            temperature = -0.30f,
+            tint = 0.08f,
+            saturation = 1.04f,
+            glowHalation = 0.58f,
+            grainAmount = 0.34f,
+            grainSize = GrainSize.MEDIUM,
+            lightLeakStyle = LightLeakStyle.AMBER_EDGE,
+            lightLeakIntensity = 0.22f,
+            chromaticAberration = 0.18f,
+            vignette = 0.30f
+        ),
+        isBuiltIn = true,
+        fullFilmName = "SEON Tungsten Halation 800T",
+        processing = "Cine negative → print",
+        isoRating = 800,
+        processCode = "ECN-2 · T",
+        stripeAccentHex = 0xFFFF5F45,
+        cardTextHex = 0xFFF2F8FC
+    )
+
+    val SODIUM_NIGHT = FilmRecipe(
+        id = "sodium_night",
+        name = "Sodium Night",
+        shortName = "SODIUM",
+        category = "35mm",
+        description = "Warm streetlamp amber night film with lifted shadows and grainy atmospheric glow.",
+        swatchPrimaryHex = 0xFFB06D22,
+        swatchSecondaryHex = 0xFF5A340E,
+        params = FilmRecipeParams(
+            exposure = 0.04f,
+            contrast = 0.18f,
+            fade = 0.18f,
+            highlights = 0.06f,
+            shadows = 0.16f,
+            temperature = 0.36f,
+            tint = -0.06f,
+            saturation = 0.96f,
+            glowHalation = 0.34f,
+            grainAmount = 0.44f,
+            grainSize = GrainSize.MEDIUM,
+            vignette = 0.34f
+        ),
+        isBuiltIn = true,
+        fullFilmName = "SEON Sodium Street 1600",
+        processing = "Pushed night negative",
+        isoRating = 1600,
+        processCode = "135 · C-41",
+        stripeAccentHex = 0xFFFFC145,
+        cardTextHex = 0xFFFFF6E8
+    )
+
+    val MONSOON_BLUE = FilmRecipe(
+        id = "monsoon_blue",
+        name = "Monsoon Blue",
+        shortName = "BLUE",
+        category = "35mm",
+        description = "Rainy twilight slate-blue tones with muted contrast and soft overcast bloom.",
+        swatchPrimaryHex = 0xFF395670,
+        swatchSecondaryHex = 0xFF1D2E3E,
+        params = FilmRecipeParams(
+            exposure = 0.02f,
+            contrast = 0.08f,
+            fade = 0.22f,
+            highlights = -0.10f,
+            shadows = 0.12f,
+            temperature = -0.28f,
+            tint = -0.06f,
+            saturation = 0.84f,
+            glowHalation = 0.26f,
+            grainAmount = 0.30f,
+            grainSize = GrainSize.MEDIUM,
+            vignette = 0.26f
+        ),
+        isBuiltIn = true,
+        fullFilmName = "SEON Rainy Blue 400",
+        processing = "Negative → print",
+        isoRating = 400,
+        processCode = "135 · C-41",
+        stripeAccentHex = 0xFF8FB8D8,
+        cardTextHex = 0xFFF2F6FA
+    )
+
+    // ─── Festive, Golden-Hour & Café Profiles ───────────────────────────────────
+
+    val GOLDEN_CHAI = FilmRecipe(
+        id = "golden_chai",
+        name = "Golden Chai",
+        shortName = "CHAI",
+        category = "Cafe",
+        description = "Late-afternoon chai-and-sunlight warmth with creamy amber fade and soft grain.",
+        swatchPrimaryHex = 0xFFC07F3E,
+        swatchSecondaryHex = 0xFF6E431B,
+        params = FilmRecipeParams(
+            exposure = 0.16f,
+            contrast = -0.04f,
+            fade = 0.24f,
+            highlights = -0.16f,
+            shadows = 0.20f,
+            temperature = 0.34f,
+            tint = 0.05f,
+            saturation = 0.94f,
+            vibrance = 0.10f,
+            pastelWash = 0.20f,
+            glowHalation = 0.22f,
+            grainAmount = 0.20f,
+            grainSize = GrainSize.FINE,
+            vignette = 0.14f
+        ),
+        defaultFrame = PolaroidFrameStyle.CREAM_INSTAX,
+        isBuiltIn = true,
+        fullFilmName = "SEON Golden Chai 200",
+        processing = "Negative → print",
+        isoRating = 200,
+        processCode = "135 · C-41",
+        stripeAccentHex = 0xFFF6D28B,
+        cardTextHex = 0xFFFFF8EE
+    )
+
+    val DIWALI_AMBER = FilmRecipe(
+        id = "diwali_amber",
+        name = "Diwali Amber",
+        shortName = "DIWALI",
+        category = "Cafe",
+        description = "Festive fairy lights and warm diya glow with rich golden highlights and halation.",
+        swatchPrimaryHex = 0xFFA63E26,
+        swatchSecondaryHex = 0xFF541C10,
+        params = FilmRecipeParams(
+            exposure = 0.06f,
+            contrast = 0.14f,
+            fade = 0.16f,
+            highlights = 0.04f,
+            shadows = 0.12f,
+            temperature = 0.38f,
+            tint = 0.08f,
+            saturation = 1.08f,
+            vibrance = 0.18f,
+            glowHalation = 0.44f,
+            grainAmount = 0.26f,
+            grainSize = GrainSize.MEDIUM,
+            lightLeakStyle = LightLeakStyle.AMBER_EDGE,
+            lightLeakIntensity = 0.28f,
+            vignette = 0.24f
+        ),
+        isBuiltIn = true,
+        fullFilmName = "SEON Festive Amber 400",
+        processing = "Negative → print",
+        isoRating = 400,
+        processCode = "135 · C-41",
+        stripeAccentHex = 0xFFFFB830,
+        cardTextHex = 0xFFFFF5EA
+    )
+
+    val MONSOON_CAFE = FilmRecipe(
+        id = "monsoon_cafe",
+        name = "Monsoon Café",
+        shortName = "MONSN",
+        category = "Cafe",
+        description = "Cozy overcast coffee-shop greens and wood tones with gentle muted fade.",
+        swatchPrimaryHex = 0xFF556B57,
+        swatchSecondaryHex = 0xFF2B382C,
+        params = FilmRecipeParams(
+            exposure = 0.10f,
+            contrast = -0.06f,
+            fade = 0.26f,
+            highlights = -0.14f,
+            shadows = 0.18f,
+            temperature = -0.06f,
+            tint = -0.10f,
+            saturation = 0.84f,
+            pastelWash = 0.16f,
+            glowHalation = 0.16f,
+            grainAmount = 0.24f,
+            grainSize = GrainSize.MEDIUM,
+            vignette = 0.16f
+        ),
+        defaultFrame = PolaroidFrameStyle.SAGE_CAFE,
+        isBuiltIn = true,
+        fullFilmName = "SEON Monsoon Café 400",
+        processing = "Negative → print",
+        isoRating = 400,
+        processCode = "135 · C-41",
+        stripeAccentHex = 0xFFD9C7A7,
+        cardTextHex = 0xFFF4F7F3
+    )
+
+    // ─── Instant & Expired Retro Profiles ───────────────────────────────────────
+
+    val INSTANT_SOFT = FilmRecipe(
+        id = "instant_soft",
+        name = "Instant Soft",
+        shortName = "INSTA",
+        category = "Instant",
+        description = "Bright airy instant print look with milky shadows and delicate blush-cool tint.",
+        swatchPrimaryHex = 0xFFCDB8BC,
+        swatchSecondaryHex = 0xFF8C747A,
+        params = FilmRecipeParams(
+            exposure = 0.20f,
+            contrast = -0.08f,
+            fade = 0.30f,
+            highlights = -0.18f,
+            shadows = 0.24f,
+            temperature = -0.04f,
+            tint = 0.08f,
+            saturation = 0.82f,
+            pastelWash = 0.28f,
+            glowHalation = 0.22f,
+            grainAmount = 0.22f,
+            grainSize = GrainSize.FINE,
+            vignette = 0.18f
+        ),
+        defaultFrame = PolaroidFrameStyle.CREAM_INSTAX,
+        isBuiltIn = true,
+        fullFilmName = "SEON Instant Soft 800",
+        processing = "Instant integral print",
+        isoRating = 800,
+        processCode = "INST · 800",
+        stripeAccentHex = 0xFFF4E4E8,
+        cardTextHex = 0xFF231C1E
+    )
+
+    val EXPIRED_200 = FilmRecipe(
+        id = "expired_200",
+        name = "Expired 200",
+        shortName = "EXP200",
+        category = "35mm",
+        description = "Sun-stored expired roll with strong lifted fade, green-amber shift, and vintage burn.",
+        swatchPrimaryHex = 0xFF7E7B4E,
+        swatchSecondaryHex = 0xFF424026,
+        params = FilmRecipeParams(
+            exposure = 0.08f,
+            contrast = -0.08f,
+            fade = 0.34f,
+            highlights = -0.12f,
+            shadows = 0.22f,
+            temperature = 0.20f,
+            tint = -0.14f,
+            saturation = 0.86f,
+            glowHalation = 0.20f,
+            grainAmount = 0.42f,
+            grainSize = GrainSize.COARSE,
+            lightLeakStyle = LightLeakStyle.VINTAGE_BURN,
+            lightLeakIntensity = 0.32f,
+            vignette = 0.28f,
+            dateStampStyle = DateStampStyle.CLASSIC_ORANGE
+        ),
+        isBuiltIn = true,
+        fullFilmName = "SEON Expired Color 200",
+        processing = "Cross-shifted negative",
+        isoRating = 200,
+        processCode = "135 · EXP",
+        stripeAccentHex = 0xFFE86C3C,
+        cardTextHex = 0xFFF8F6EC
+    )
+
     val all: List<FilmRecipe> = listOf(
         // Classic color negative & positive slide stocks
         PORTRA_400,
@@ -935,17 +1432,36 @@ object BuiltInRecipes {
         VISION3_200T,
         VISION3_500T,
         VERITA_200D,
-        // Existing SEON curated profiles (same unified format)
+        HALATION_800T,
+        // SEON curated café, festive & everyday profiles
         CLEAN,
         SEONGSU_CAFE,
         HANNAM_PASTEL,
+        JEJU_MILK,
+        GOLDEN_CHAI,
+        DIWALI_AMBER,
+        MONSOON_CAFE,
+        // Y2K / 2000s CCD digicam profiles
         YEONNAM_CCD,
+        POCKET_CCD_04,
+        WARM_CCD_06,
+        NIGHT_FLASH_02,
+        // 35mm street, night & expired profiles
         BUSAN_FILM_400,
         EULJIRO_NIGHT,
         HONGDAE_35MM,
-        JEJU_MILK,
+        SODIUM_NIGHT,
+        MONSOON_BLUE,
+        EXPIRED_200,
+        // Instant integral print profiles
         POLAROID_600,
-        INDIE_MONO
+        INSTANT_SOFT,
+        // Monochrome (B&W) profiles
+        INDIE_MONO,
+        HP5_400,
+        TRIX_400,
+        ACROS_100,
+        DELTA_3200
     )
 
     fun byId(id: String?): FilmRecipe = all.find { it.id == id } ?: PORTRA_400
