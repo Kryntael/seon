@@ -6,8 +6,8 @@ Only the latest stable release receives security fixes:
 
 | Version | Supported |
 | :--- | :---: |
-| `1.0.0` | Yes |
-| `< 1.0.0` | No |
+| `1.1.0` | Yes |
+| `< 1.1.0` | No |
 
 ## Privacy Commitment
 

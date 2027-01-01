@@ -2,6 +2,24 @@
 
 All notable changes to **SEON (선)** are documented in this file.
 
+## [1.1.0] - 2027-01-01
+
+### Added
+- **15 new film profiles (`28 → 43` unified presets)**:
+  - **B&W (+4)**: `HP5 Plus 400`, `Tri-X 400`, `Acros 100`, `Delta 3200`
+  - **Y2K / CCD (+3)**: `Pocket CCD '04`, `Warm CCD '06`, `Night Flash '02`
+  - **Night / Cine / 35mm (+3)**: `Halation 800T`, `Sodium Night`, `Monsoon Blue`
+  - **Café / Golden-Hour / Festive (+3)**: `Golden Chai`, `Diwali Amber`, `Monsoon Café`
+  - **Instant & Expired (+2)**: `Instant Soft`, `Expired 200`
+- Added `FrameAndDateStampTest` unit tests for rebate formatting and duplicate date stamp suppression.
+
+### Fixed
+- **Highlight white-point crushing (`ColorMath.kt`)**: Normalized RGB headroom across neutral white and sunlit highlight anchors instead of the positive-only corner sum, keeping highlights `<= 255` while preserving crisp whites across all 43 profiles (e.g. `Velvia 100`: `183 → 245`, `Ektar 100`: `198 → 242`, `Euljiro Night`: `214 → 238`).
+- **35mm rebate name truncation (`FrameRenderer.kt`)**: Removed `.take(12)` (which cut off 9 built-in names like `EULJIRO NIGH`) and auto-fits font size against the frame number (`34A`); widened contact sheet captions from 20 to 26 chars.
+- **Hardcoded `SEON 400` (`FrameRenderer.kt`)**: Uses each built-in profile's actual ISO rating (`SEON 800 • EULJIRO NIGHT`, `SEON 200 • FUJI C200`, or `SEON` for ISO 0 / custom), and updated the contact sheet footer to `SEON • DEVELOPED FROM ORIGINAL`.
+- **Duplicate date stamps (`FilmProcessor.kt`, `CameraScreen.kt`)**: Skips the in-photo LED date stamp in both export and live viewfinder when a Polaroid or 35mm frame already prints the date.
+- **Date stamp legibility (`FilmProcessor.kt`, `ViewfinderOverlays.kt`)**: Added a subtle dark drop shadow behind rendered and live LED date stamps so bright colors like `CCD_MINT` stay legible over light fabric, skies, and foliage.
+
 ## [1.0.0] - 2026-12-31
 
 First official stable release of SEON (선), graduating the tested `1.0.0-beta.8` build.
